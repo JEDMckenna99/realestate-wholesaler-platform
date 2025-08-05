@@ -1,0 +1,33 @@
+{
+  "name": "realestate-wholesaler-platform",
+  "version": "1.0.0",
+  "description": "Real Estate Wholesaler Platform - Full Stack Application",
+  "main": "index.js",
+  "scripts": {
+    "build": "cd frontend && npm install && npm run build",
+    "postinstall": "cd backend && pip install -r requirements.txt",
+    "start": "cd backend && python manage.py collectstatic --noinput && gunicorn core.wsgi:application --bind 0.0.0.0:$PORT",
+    "dev:backend": "cd backend && python manage.py runserver",
+    "dev:frontend": "cd frontend && npm start",
+    "migrate": "cd backend && python manage.py migrate",
+    "createsuperuser": "cd backend && python manage.py createsuperuser"
+  },
+  "engines": {
+    "node": "18.x",
+    "python": "3.11.x"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yourusername/realestate-wholesaler.git"
+  },
+  "keywords": [
+    "real-estate",
+    "wholesaler",
+    "investor",
+    "django",
+    "react",
+    "property-management"
+  ],
+  "author": "Your Name",
+  "license": "MIT"
+}
