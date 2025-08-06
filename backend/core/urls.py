@@ -24,6 +24,34 @@ def serve_manifest(request):
             "background_color": "#FFFFFF"
         })
 
+@cache_control(max_age=60*60*24)  # Cache for 24 hours
+def serve_placeholder_house(request):
+    placeholder_path = os.path.join(settings.BASE_DIR, 'staticfiles', 'placeholder-house.svg')
+    if os.path.exists(placeholder_path):
+        return FileResponse(open(placeholder_path, 'rb'), content_type='image/svg+xml')
+    else:
+        from django.http import HttpResponse
+        # Return a simple SVG if file doesn't exist
+        svg_content = '''<svg width="400" height="300" viewBox="0 0 400 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="400" height="300" fill="#F4E4BC"/>
+  <rect x="50" y="120" width="300" height="150" fill="#FFFFFF" stroke="#D4AF37" stroke-width="2"/>
+  <polygon points="50,120 200,50 350,120" fill="#1A1A1A"/>
+  <rect x="80" y="150" width="60" height="80" fill="#D4AF37"/>
+  <rect x="90" y="160" width="15" height="15" fill="#1A1A1A"/>
+  <rect x="115" y="160" width="15" height="15" fill="#1A1A1A"/>
+  <rect x="90" y="185" width="15" height="15" fill="#1A1A1A"/>
+  <rect x="115" y="185" width="15" height="15" fill="#1A1A1A"/>
+  <rect x="280" y="180" width="50" height="70" fill="#2D2D2D"/>
+  <rect x="290" y="190" width="12" height="12" fill="#F4E4BC"/>
+  <rect x="308" y="190" width="12" height="12" fill="#F4E4BC"/>
+  <rect x="290" y="208" width="12" height="12" fill="#F4E4BC"/>
+  <rect x="308" y="208" width="12" height="12" fill="#F4E4BC"/>
+  <rect x="290" y="226" width="12" height="12" fill="#F4E4BC"/>
+  <rect x="308" y="226" width="12" height="12" fill="#F4E4BC"/>
+  <text x="200" y="280" text-anchor="middle" fill="#1A1A1A" font-family="serif" font-size="16" font-weight="bold">REI Property</text>
+</svg>'''
+        return HttpResponse(svg_content, content_type='image/svg+xml')
+
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('api/auth/', include('users.urls')),
@@ -31,6 +59,8 @@ urlpatterns = [
     path('api/notifications/', include('notifications.urls')),
     # Serve manifest.json
     path('manifest.json', serve_manifest, name='manifest'),
+    # Serve placeholder house image
+    path('placeholder-house.svg', serve_placeholder_house, name='placeholder-house'),
     # Serve React frontend
     path('', TemplateView.as_view(template_name='index.html'), name='home'),
 ]
