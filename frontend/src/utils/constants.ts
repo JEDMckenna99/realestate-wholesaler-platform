@@ -192,7 +192,7 @@ export const API_ENDPOINTS = {
 export const IMAGE_CONFIG = {
   MAX_SIZE: 5 * 1024 * 1024, // 5MB
   ALLOWED_TYPES: ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'],
-  PLACEHOLDER: '/images/placeholder-house.jpg',
+  PLACEHOLDER: '/placeholder-house.svg',
 } as const;
 
 // Pagination

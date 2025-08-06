@@ -1,6 +1,10 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import LoadingSpinner from '../components/common/LoadingSpinner';
+import Button from '../components/common/Button';
+import Input from '../components/common/Input';
+import Select from '../components/common/Select';
+import { BRAND, IMAGE_CONFIG, PRICE_RANGES, PROPERTY_TYPES } from '../utils/constants';
 import { 
   MagnifyingGlassIcon, 
   MapPinIcon, 
@@ -43,7 +47,7 @@ const HomePage = () => {
       bedrooms: 4,
       bathrooms: 3,
       square_footage: 2500,
-      images: [{ image: "/images/placeholder-house.svg" }],
+      images: [{ image: "/placeholder-house.svg" }],
       status: "approved"
     },
     {
@@ -54,7 +58,7 @@ const HomePage = () => {
       bedrooms: 2,
       bathrooms: 2,
       square_footage: 1200,
-      images: [{ image: "/images/placeholder-house.svg" }],
+      images: [{ image: "/placeholder-house.svg" }],
       status: "approved"
     }
   ];
@@ -102,14 +106,17 @@ const HomePage = () => {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Hero Section */}
-      <div className="bg-gradient-to-r from-zillow-blue to-blue-700 text-white">
+      <div className="bg-gradient-to-r from-rei-black to-rei-black-light text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
           <div className="text-center">
             <h1 className="text-4xl md:text-6xl font-bold mb-6">
-              Find Your Next Investment Property
+              <span className="text-rei-gold">{BRAND.NAME}</span> - {BRAND.FULL_NAME}
             </h1>
-            <p className="text-xl md:text-2xl mb-8 text-blue-100">
-              Connect with wholesalers and discover great real estate deals
+            <p className="text-xl md:text-2xl mb-8 text-rei-gold-light">
+              {BRAND.DESCRIPTION}
+            </p>
+            <p className="text-lg text-gray-300 mb-8">
+              {BRAND.TAGLINE}
             </p>
           </div>
 
@@ -119,43 +126,45 @@ const HomePage = () => {
               <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                 <div className="md:col-span-2">
                   <div className="relative">
-                    <MagnifyingGlassIcon className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
-                    <input
+                    <MagnifyingGlassIcon className="absolute left-3 top-3 h-5 w-5 text-gray-400 z-10" />
+                    <Input
                       type="text"
                       placeholder="Search by keyword, address, or description..."
                       value={searchParams.keyword}
                       onChange={(e) => handleInputChange('keyword', e.target.value)}
-                      className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-zillow-blue focus:border-transparent"
+                      className="pl-10"
                     />
                   </div>
                 </div>
                 <div>
                   <div className="relative">
-                    <MapPinIcon className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
-                    <input
+                    <MapPinIcon className="absolute left-3 top-3 h-5 w-5 text-gray-400 z-10" />
+                    <Input
                       type="text"
                       placeholder="Area/ZIP code"
                       value={searchParams.area_code}
                       onChange={(e) => handleInputChange('area_code', e.target.value)}
-                      className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-zillow-blue focus:border-transparent"
+                      className="pl-10"
                     />
                   </div>
                 </div>
                 <div className="flex space-x-2">
-                  <button
+                  <Button
                     type="button"
+                    variant="outline"
                     onClick={() => setShowFilters(!showFilters)}
-                    className="flex items-center px-4 py-2 bg-gray-100 text-gray-700 rounded-md hover:bg-gray-200 transition-colors duration-200"
+                    className="flex items-center"
                   >
                     <AdjustmentsHorizontalIcon className="w-4 h-4 mr-2" />
                     Filters
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     type="submit"
-                    className="flex-1 btn-primary"
+                    variant="primary"
+                    className="flex-1"
                   >
                     Search
-                  </button>
+                  </Button>
                 </div>
               </div>
 
@@ -276,7 +285,7 @@ const HomePage = () => {
 
 // Property Card Component
 const PropertyCard = ({ listing }) => {
-  const imageUrl = listing.main_image || '/placeholder-house.jpg';
+      const imageUrl = listing.images?.[0]?.image || IMAGE_CONFIG.PLACEHOLDER;
 
   return (
     <Link to={`/listings/${listing.id}`} className="block property-card">
@@ -288,7 +297,7 @@ const PropertyCard = ({ listing }) => {
             alt={listing.title}
             className="w-full h-48 object-cover"
             onError={(e) => {
-              e.target.src = '/placeholder-house.jpg';
+              e.target.src = IMAGE_CONFIG.PLACEHOLDER;
             }}
           />
         </div>
