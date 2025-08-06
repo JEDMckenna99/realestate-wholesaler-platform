@@ -1,15 +1,22 @@
-import React, { useState, useEffect } from 'react';
-import { useQuery } from 'react-query';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { listingsAPI, formatPrice } from '../services/api';
 import LoadingSpinner from '../components/common/LoadingSpinner';
 import { 
   MagnifyingGlassIcon, 
   MapPinIcon, 
   HomeIcon,
-  BanknotesIcon,
   AdjustmentsHorizontalIcon
 } from '@heroicons/react/24/outline';
+
+// Utility function to format price
+const formatPrice = (price) => {
+  return new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0,
+  }).format(price);
+};
 
 const HomePage = () => {
   const [searchParams, setSearchParams] = useState({
@@ -24,27 +31,53 @@ const HomePage = () => {
 
   const [showFilters, setShowFilters] = useState(false);
 
-  // Fetch listings with search parameters
-  const { data: listingsData, isLoading, error, refetch } = useQuery(
-    ['listings', searchParams],
-    () => listingsAPI.getListings(searchParams),
+  // Mock data for demo - replace with real API calls later
+  const isLoading = false;
+  const error = null;
+  const mockListings = [
     {
-      keepPreviousData: true,
+      id: 1,
+      title: "Beautiful Family Home",
+      price: 450000,
+      address: "123 Main St, Springfield, IL 62701",
+      bedrooms: 4,
+      bathrooms: 3,
+      square_footage: 2500,
+      images: [{ image: "/images/placeholder-house.svg" }],
+      status: "approved"
+    },
+    {
+      id: 2,
+      title: "Modern Downtown Condo",
+      price: 325000,
+      address: "456 Oak Ave, Chicago, IL 60601",
+      bedrooms: 2,
+      bathrooms: 2,
+      square_footage: 1200,
+      images: [{ image: "/images/placeholder-house.svg" }],
+      status: "approved"
     }
-  );
+  ];
+  const listingsData = { results: mockListings };
 
-  // Fetch search filters data
-  const { data: filtersData } = useQuery(
-    'search-filters',
-    () => listingsAPI.getSearchFilters()
-  );
+  // Mock filters data for demo
+  const filtersData = {
+    property_types: ['House', 'Condo', 'Townhouse'],
+    price_ranges: [
+      { min: 0, max: 200000, label: 'Under $200K' },
+      { min: 200000, max: 400000, label: '$200K - $400K' },
+      { min: 400000, max: 600000, label: '$400K - $600K' },
+      { min: 600000, max: null, label: 'Over $600K' }
+    ]
+  };
 
-  const listings = listingsData?.data?.results || [];
-  const totalCount = listingsData?.data?.count || 0;
+  const listings = listingsData?.results || [];
+  const totalCount = listings.length;
 
   const handleSearch = (e) => {
     e.preventDefault();
-    refetch();
+    // TODO: Implement real search functionality
+    console.log('Searching with params:', searchParams);
   };
 
   const handleInputChange = (field, value) => {
@@ -208,7 +241,7 @@ const HomePage = () => {
         {error && (
           <div className="text-center py-16">
             <p className="text-red-600 mb-4">Failed to load listings</p>
-            <button onClick={refetch} className="btn-primary">
+                            <button onClick={() => console.log('Refresh clicked')} className="btn-primary">
               Try Again
             </button>
           </div>
