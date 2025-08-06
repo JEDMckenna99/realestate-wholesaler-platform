@@ -38,14 +38,21 @@ const Footer: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8">
           {/* Brand Section */}
           <div className="lg:col-span-1">
-            <div className="flex items-center space-x-2 mb-4">
-              <div className="text-3xl font-elegant font-bold text-rei-gold">
-                REI
+            <div className="flex items-center space-x-3 mb-4">
+              <img 
+                src={BRAND.LOGO} 
+                alt="REI Central Logo" 
+                className="h-12 w-12"
+              />
+              <div>
+                <div className="text-xl font-elegant font-bold text-rei-gold">
+                  {BRAND.NAME}
+                </div>
+                <p className="text-rei-gold-light text-xs">
+                  {BRAND.FULL_NAME}
+                </p>
               </div>
             </div>
-            <p className="text-rei-gold-light text-sm mb-4">
-              {BRAND.FULL_NAME}
-            </p>
             <p className="text-gray-400 text-sm leading-relaxed">
               {BRAND.TAGLINE}. Connecting serious investors with quality 
               wholesale properties across the nation.

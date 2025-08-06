@@ -37,9 +37,16 @@ const Navbar: React.FC = () => {
         <div className="flex justify-between h-16">
           {/* Logo */}
           <div className="flex items-center">
-            <Link to="/" className="flex items-center space-x-2">
-              <div className="rei-logo text-3xl">REI</div>
+            <Link to="/" className="flex items-center space-x-3">
+              <img 
+                src={BRAND.LOGO} 
+                alt="REI Central Logo" 
+                className="h-12 w-12"
+              />
               <div className="hidden sm:block">
+                <div className="text-lg font-bold text-rei-gold">
+                  {BRAND.NAME}
+                </div>
                 <div className="text-xs font-medium text-rei-text-gray">
                   {BRAND.FULL_NAME}
                 </div>

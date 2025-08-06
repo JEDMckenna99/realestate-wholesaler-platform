@@ -1,9 +1,10 @@
 // REI Brand Constants
 export const BRAND = {
-  NAME: 'REI',
-  FULL_NAME: 'Real Estate Investments',
+  NAME: 'REI CENTRAL',
+  FULL_NAME: 'Real Estate Investments Central',
   TAGLINE: 'Premium Investment Properties',
   DESCRIPTION: 'Connecting wholesalers with serious real estate investors',
+  LOGO: '/logo-rei-central.svg',
 } as const;
 
 // User Roles

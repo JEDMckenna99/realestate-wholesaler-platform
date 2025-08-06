@@ -29,10 +29,25 @@ const HomePage: React.FC = () => {
       <section className="relative bg-gradient-to-br from-rei-black via-rei-black-light to-rei-black py-20 px-4 sm:px-6 lg:px-8">
         <div className="absolute inset-0 bg-gradient-to-r from-rei-gold/10 to-transparent"></div>
         <div className="relative max-w-7xl mx-auto text-center">
-          <h1 className="text-5xl md:text-7xl font-elegant font-bold text-rei-white mb-6">
+          <div className="flex items-center justify-center mb-8">
+            <img 
+              src={BRAND.LOGO} 
+              alt="REI Central Logo" 
+              className="h-24 w-24 mr-6"
+            />
+            <div className="text-left">
+              <h1 className="text-5xl md:text-7xl font-elegant font-bold text-rei-gold mb-2">
+                {BRAND.NAME}
+              </h1>
+              <p className="text-xl text-gray-300">
+                {BRAND.FULL_NAME}
+              </p>
+            </div>
+          </div>
+          <h2 className="text-3xl md:text-5xl font-elegant font-bold text-rei-white mb-6">
             Premium Investment
             <span className="block text-rei-gold">Properties</span>
-          </h1>
+          </h2>
           <p className="text-xl md:text-2xl text-gray-300 mb-8 max-w-3xl mx-auto">
             {BRAND.DESCRIPTION}. Discover your next profitable real estate investment opportunity.
           </p>

@@ -52,6 +52,29 @@ def serve_placeholder_house(request):
 </svg>'''
         return HttpResponse(svg_content, content_type='image/svg+xml')
 
+@cache_control(max_age=60*60*24)  # Cache for 24 hours
+def serve_logo(request):
+    logo_path = os.path.join(settings.BASE_DIR, 'staticfiles', 'logo-rei-central.svg')
+    if os.path.exists(logo_path):
+        return FileResponse(open(logo_path, 'rb'), content_type='image/svg+xml')
+    else:
+        from django.http import HttpResponse
+        # Return REI Central logo SVG if file doesn't exist
+        svg_content = '''<svg width="200" height="200" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <circle cx="100" cy="100" r="95" stroke="#D4AF37" stroke-width="10" fill="#1A1A1A"/>
+  <g transform="translate(100, 40)">
+    <path d="M-15 0 L0 -12 L15 0 Z" fill="#D4AF37"/>
+    <rect x="-12" y="0" width="24" height="16" fill="#D4AF37"/>
+    <rect x="-8" y="4" width="4" height="4" fill="#1A1A1A"/>
+    <rect x="4" y="4" width="4" height="4" fill="#1A1A1A"/>
+    <rect x="-8" y="10" width="4" height="4" fill="#1A1A1A"/>
+    <rect x="4" y="10" width="4" height="4" fill="#1A1A1A"/>
+  </g>
+  <text x="100" y="110" text-anchor="middle" font-family="serif" font-size="42" font-weight="bold" fill="#D4AF37">REI</text>
+  <text x="100" y="140" text-anchor="middle" font-family="serif" font-size="18" font-weight="bold" fill="#D4AF37" letter-spacing="2px">CENTRAL</text>
+</svg>'''
+        return HttpResponse(svg_content, content_type='image/svg+xml')
+
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('api/auth/', include('users.urls')),
@@ -61,6 +84,8 @@ urlpatterns = [
     path('manifest.json', serve_manifest, name='manifest'),
     # Serve placeholder house image
     path('placeholder-house.svg', serve_placeholder_house, name='placeholder-house'),
+    # Serve REI Central logo
+    path('logo-rei-central.svg', serve_logo, name='logo'),
     # Serve React frontend
     path('', TemplateView.as_view(template_name='index.html'), name='home'),
 ]
