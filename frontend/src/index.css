@@ -3,6 +3,7 @@
 @tailwind utilities;
 
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&display=swap');
 
 body {
   margin: 0;
@@ -51,17 +52,21 @@ code {
   100% { transform: rotate(360deg); }
 }
 
-/* Custom button styles */
+/* REI Custom Button Styles */
 .btn-primary {
-  @apply bg-zillow-blue hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-lg transition-colors duration-200;
+  @apply bg-rei-gold hover:bg-rei-gold-dark text-rei-black font-medium py-3 px-6 rounded-lg transition-all duration-200 shadow-gold hover:shadow-gold-lg;
 }
 
 .btn-secondary {
-  @apply bg-gray-200 hover:bg-gray-300 text-gray-800 font-medium py-2 px-4 rounded-lg transition-colors duration-200;
+  @apply bg-rei-black hover:bg-rei-black-light text-rei-white font-medium py-3 px-6 rounded-lg transition-all duration-200;
+}
+
+.btn-outline {
+  @apply border-2 border-rei-gold text-rei-gold hover:bg-rei-gold hover:text-rei-black font-medium py-3 px-6 rounded-lg transition-all duration-200;
 }
 
 .btn-danger {
-  @apply bg-red-600 hover:bg-red-700 text-white font-medium py-2 px-4 rounded-lg transition-colors duration-200;
+  @apply bg-rei-error hover:bg-red-700 text-white font-medium py-3 px-6 rounded-lg transition-all duration-200;
 }
 
 /* Card styles */
@@ -69,16 +74,41 @@ code {
   @apply bg-white rounded-lg shadow-card hover:shadow-card-hover transition-shadow duration-200;
 }
 
-/* Input styles */
+/* REI Form Styles */
 .form-input {
-  @apply w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-zillow-blue focus:border-transparent;
+  @apply w-full px-4 py-3 border border-rei-border-gray rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-rei-gold focus:border-rei-gold transition-all duration-200;
 }
 
 .form-label {
-  @apply block text-sm font-medium text-gray-700 mb-1;
+  @apply block text-sm font-medium text-rei-text-gray mb-2;
 }
 
-/* Property card hover effects */
+.form-error {
+  @apply text-rei-error text-sm mt-1;
+}
+
+/* REI Property Card Styles */
 .property-card {
-  @apply transform transition-transform duration-200 hover:scale-105;
+  @apply bg-white rounded-xl shadow-card hover:shadow-gold-lg transform transition-all duration-300 hover:-translate-y-1 border border-rei-border-gray overflow-hidden;
+}
+
+.property-card-image {
+  @apply w-full h-48 object-cover transition-transform duration-300 hover:scale-105;
+}
+
+.property-card-price {
+  @apply text-2xl font-bold text-rei-gold;
+}
+
+/* REI Header Styles */
+.rei-header {
+  @apply bg-rei-white shadow-sm border-b border-rei-border-gray;
+}
+
+.rei-logo {
+  @apply text-2xl font-elegant font-bold text-rei-black;
+}
+
+.rei-nav-link {
+  @apply text-rei-text-gray hover:text-rei-gold transition-colors duration-200 font-medium;
 }
