@@ -1,5 +1,5 @@
 from django.contrib import admin
-from django.urls import path, include
+from django.urls import path, include, re_path
 from django.conf import settings
 from django.conf.urls.static import static
 from django.views.generic import TemplateView
@@ -86,8 +86,12 @@ urlpatterns = [
     path('placeholder-house.svg', serve_placeholder_house, name='placeholder-house'),
     # Serve REI Central logo
     path('logo-rei-central.svg', serve_logo, name='logo'),
-    # Serve React frontend
-    path('', TemplateView.as_view(template_name='index.html'), name='home'),
+]
+
+# Catch-all pattern to serve React frontend for all non-API routes
+# This MUST be last so it doesn't override other patterns
+urlpatterns += [
+    re_path(r'^(?!api/)(?!admin/)(?!manifest\.json)(?!.*\.svg).*$', TemplateView.as_view(template_name='index.html'), name='react_app'),
 ]
 
 # Serve media files in development
