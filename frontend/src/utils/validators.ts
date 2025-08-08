@@ -89,13 +89,11 @@ export interface ValidationErrors {
 /**
  * Validate login form
  */
-export const validateLoginForm = (email: string, password: string): ValidationErrors => {
+export const validateLoginForm = (username: string, password: string): ValidationErrors => {
   const errors: ValidationErrors = {};
 
-  if (!isRequired(email)) {
-    errors.email = 'Email is required';
-  } else if (!isValidEmail(email)) {
-    errors.email = 'Please enter a valid email address';
+  if (!isRequired(username)) {
+    errors.username = 'Username is required';
   }
 
   if (!isRequired(password)) {

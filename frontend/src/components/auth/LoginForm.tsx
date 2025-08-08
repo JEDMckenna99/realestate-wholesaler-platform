@@ -27,7 +27,7 @@ const LoginForm: React.FC = () => {
 
   const onSubmit = async (data: LoginCredentials) => {
     // Client-side validation
-    const validationErrors = validateLoginForm(data.email, data.password);
+    const validationErrors = validateLoginForm(data.username, data.password);
     
     if (Object.keys(validationErrors).length > 0) {
       Object.entries(validationErrors).forEach(([field, message]) => {
@@ -67,13 +67,13 @@ const LoginForm: React.FC = () => {
         <form className="mt-8 space-y-6" onSubmit={handleSubmit(onSubmit)}>
           <div className="space-y-4">
             <Input
-              {...register('email', { required: 'Email is required' })}
-              type="email"
-              label="Email Address"
-              placeholder="Enter your email"
-              error={errors.email?.message}
+              {...register('username', { required: 'Username is required' })}
+              type="text"
+              label="Username"
+              placeholder="Enter your username"
+              error={errors.username?.message}
               fullWidth
-              autoComplete="email"
+              autoComplete="username"
             />
 
             <div className="relative">

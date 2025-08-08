@@ -34,7 +34,7 @@ const App: React.FC = () => {
               
               {/* Admin routes */}
               <Route path="/admin/*" element={
-                <ProtectedRoute requiredRole="ADMIN">
+                <ProtectedRoute requiredRole="admin">
                   <AdminDashboard />
                 </ProtectedRoute>
               } />

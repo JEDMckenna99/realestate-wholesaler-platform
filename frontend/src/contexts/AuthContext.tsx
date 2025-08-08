@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { toast } from 'react-hot-toast';
 import { tokenManager } from '../services/tokenManager';
+import { authAPI } from '../services/api';
 import { User, LoginCredentials, RegisterData, AuthContextType, AuthState } from '../types/auth.types';
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -30,34 +31,29 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     const loadUser = async () => {
       const token = tokenManager.getAccessToken();
       if (token) {
-        // For now, simulate loading and maintain logged in state
-        setTimeout(() => {
-          // Try to restore user from localStorage if available
-          const storedUser = localStorage.getItem('rei_user');
-          if (storedUser) {
-            try {
-              const user = JSON.parse(storedUser);
-              setState(prev => ({
-                ...prev,
-                user,
-                isAuthenticated: true,
-                isLoading: false,
-              }));
-              return;
-            } catch (error) {
-              console.error('Error parsing stored user:', error);
-            }
-          }
+        try {
+          // Try to fetch user profile from API to validate token
+          const response = await authAPI.getProfile();
+          const user = response.data;
           
-          // If no stored user, clear tokens and set as not authenticated
+          setState(prev => ({
+            ...prev,
+            user,
+            isAuthenticated: true,
+            isLoading: false,
+          }));
+        } catch (error) {
+          console.error('Error loading user profile:', error);
+          // Token is invalid, clear it
           tokenManager.clearTokens();
+          localStorage.removeItem('rei_user');
           setState(prev => ({
             ...prev,
             user: null,
             isAuthenticated: false,
             isLoading: false,
           }));
-        }, 500);
+        }
       } else {
         setState(prev => ({
           ...prev,
@@ -73,52 +69,36 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     try {
       setState(prev => ({ ...prev, isLoading: true, error: null }));
       
-      // Mock login for demo purposes
-      await new Promise(resolve => setTimeout(resolve, 1000));
+      // Make real API call to Django backend
+      const response = await authAPI.login(credentials);
+      const { user, access, refresh } = response.data;
       
-      // Determine role and name based on email
-      let role: 'ADMIN' | 'INVESTOR' | 'WHOLESALER' = 'INVESTOR';
-      let firstName = 'Demo';
-      let lastName = 'User';
-      
-      if (credentials.email === 'admin@rei.com') {
-        role = 'ADMIN';
-        firstName = 'Admin';
-        lastName = 'User';
-      } else if (credentials.email === 'wholesaler@rei.com') {
-        role = 'WHOLESALER';
-        firstName = 'John';
-        lastName = 'Wholesaler';
-      } else if (credentials.email === 'investor@rei.com') {
-        role = 'INVESTOR';
-        firstName = 'Jane';
-        lastName = 'Investor';
-      }
-      
-      const mockUser: User = {
-        id: role === 'ADMIN' ? 1 : role === 'WHOLESALER' ? 2 : 3,
-        email: credentials.email,
-        first_name: firstName,
-        last_name: lastName,
-        role: role,
-        is_active: true,
-        date_joined: new Date().toISOString(),
-      };
-      
-      tokenManager.setTokens('mock-access-token', 'mock-refresh-token');
-      localStorage.setItem('rei_user', JSON.stringify(mockUser));
+      // Store tokens
+      tokenManager.setTokens(access, refresh);
       
       setState(prev => ({
         ...prev,
-        user: mockUser,
+        user,
         isAuthenticated: true,
         isLoading: false,
         error: null,
       }));
       
-      toast.success(`Welcome back, ${mockUser.first_name}!`);
+      toast.success(`Welcome back, ${user.first_name}!`);
     } catch (error: any) {
-      const errorMessage = 'Login failed';
+      let errorMessage = 'Login failed';
+      
+      if (error.response?.data) {
+        // Handle specific API errors
+        if (error.response.data.non_field_errors) {
+          errorMessage = error.response.data.non_field_errors[0];
+        } else if (error.response.data.detail) {
+          errorMessage = error.response.data.detail;
+        } else if (typeof error.response.data === 'string') {
+          errorMessage = error.response.data;
+        }
+      }
+      
       setState(prev => ({
         ...prev,
         isLoading: false,
@@ -133,33 +113,40 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     try {
       setState(prev => ({ ...prev, isLoading: true, error: null }));
       
-      // Mock registration for demo purposes
-      await new Promise(resolve => setTimeout(resolve, 1000));
+      // Make real API call to Django backend
+      const response = await authAPI.register(userData);
+      const { user, access, refresh } = response.data;
       
-      const mockUser: User = {
-        id: 1,
-        email: userData.email,
-        first_name: userData.first_name,
-        last_name: userData.last_name,
-        role: userData.role as 'INVESTOR' | 'WHOLESALER',
-        is_active: true,
-        date_joined: new Date().toISOString(),
-      };
-      
-      tokenManager.setTokens('mock-access-token', 'mock-refresh-token');
-      localStorage.setItem('rei_user', JSON.stringify(mockUser));
+      // Store tokens
+      tokenManager.setTokens(access, refresh);
       
       setState(prev => ({
         ...prev,
-        user: mockUser,
+        user,
         isAuthenticated: true,
         isLoading: false,
         error: null,
       }));
       
-      toast.success(`Welcome to REI, ${mockUser.first_name}!`);
+      toast.success(`Welcome to REI, ${user.first_name}!`);
     } catch (error: any) {
-      const errorMessage = 'Registration failed';
+      let errorMessage = 'Registration failed';
+      
+      if (error.response?.data) {
+        // Handle specific API errors
+        if (error.response.data.non_field_errors) {
+          errorMessage = error.response.data.non_field_errors[0];
+        } else if (error.response.data.email) {
+          errorMessage = `Email: ${error.response.data.email[0]}`;
+        } else if (error.response.data.username) {
+          errorMessage = `Username: ${error.response.data.username[0]}`;
+        } else if (error.response.data.password) {
+          errorMessage = `Password: ${error.response.data.password[0]}`;
+        } else if (typeof error.response.data === 'string') {
+          errorMessage = error.response.data;
+        }
+      }
+      
       setState(prev => ({
         ...prev,
         isLoading: false,
@@ -172,8 +159,11 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
   const logout = (): void => {
     try {
-      // Mock logout
-      console.log('Logging out...');
+      // Call API logout to invalidate refresh token
+      authAPI.logout().catch(error => {
+        console.error('Logout API error:', error);
+        // Continue with local logout even if API call fails
+      });
     } catch (error) {
       console.error('Logout error:', error);
     } finally {
@@ -193,19 +183,30 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     try {
       setState(prev => ({ ...prev, isLoading: true, error: null }));
       
-      // Mock profile update
-      await new Promise(resolve => setTimeout(resolve, 500));
+      // Make real API call to update profile
+      const response = await authAPI.updateProfile(data);
+      const updatedUser = response.data;
       
       setState(prev => ({
         ...prev,
-        user: prev.user ? { ...prev.user, ...data } : null,
+        user: updatedUser,
         isLoading: false,
         error: null,
       }));
       
       toast.success('Profile updated successfully');
     } catch (error: any) {
-      const errorMessage = 'Profile update failed';
+      let errorMessage = 'Profile update failed';
+      
+      if (error.response?.data) {
+        // Handle specific API errors
+        if (error.response.data.non_field_errors) {
+          errorMessage = error.response.data.non_field_errors[0];
+        } else if (typeof error.response.data === 'string') {
+          errorMessage = error.response.data;
+        }
+      }
+      
       setState(prev => ({
         ...prev,
         isLoading: false,
@@ -224,9 +225,9 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   };
 
   // Role helper functions
-  const isAdmin = state.user?.role === 'ADMIN';
-  const isWholesaler = state.user?.role === 'WHOLESALER';
-  const isInvestor = state.user?.role === 'INVESTOR';
+  const isAdmin = state.user?.role === 'admin';
+  const isWholesaler = state.user?.role === 'wholesaler';
+  const isInvestor = state.user?.role === 'investor';
 
   const value: AuthContextType = {
     ...state,
