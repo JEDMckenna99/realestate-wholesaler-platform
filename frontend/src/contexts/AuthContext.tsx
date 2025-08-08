@@ -30,8 +30,27 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     const loadUser = async () => {
       const token = tokenManager.getAccessToken();
       if (token) {
-        // For now, just simulate loading without API call
+        // For now, simulate loading and maintain logged in state
         setTimeout(() => {
+          // Try to restore user from localStorage if available
+          const storedUser = localStorage.getItem('rei_user');
+          if (storedUser) {
+            try {
+              const user = JSON.parse(storedUser);
+              setState(prev => ({
+                ...prev,
+                user,
+                isAuthenticated: true,
+                isLoading: false,
+              }));
+              return;
+            } catch (error) {
+              console.error('Error parsing stored user:', error);
+            }
+          }
+          
+          // If no stored user, clear tokens and set as not authenticated
+          tokenManager.clearTokens();
           setState(prev => ({
             ...prev,
             user: null,
@@ -57,17 +76,37 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       // Mock login for demo purposes
       await new Promise(resolve => setTimeout(resolve, 1000));
       
+      // Determine role and name based on email
+      let role: 'ADMIN' | 'INVESTOR' | 'WHOLESALER' = 'INVESTOR';
+      let firstName = 'Demo';
+      let lastName = 'User';
+      
+      if (credentials.email === 'admin@rei.com') {
+        role = 'ADMIN';
+        firstName = 'Admin';
+        lastName = 'User';
+      } else if (credentials.email === 'wholesaler@rei.com') {
+        role = 'WHOLESALER';
+        firstName = 'John';
+        lastName = 'Wholesaler';
+      } else if (credentials.email === 'investor@rei.com') {
+        role = 'INVESTOR';
+        firstName = 'Jane';
+        lastName = 'Investor';
+      }
+      
       const mockUser: User = {
-        id: 1,
+        id: role === 'ADMIN' ? 1 : role === 'WHOLESALER' ? 2 : 3,
         email: credentials.email,
-        first_name: 'Demo',
-        last_name: 'User',
-        role: 'INVESTOR',
+        first_name: firstName,
+        last_name: lastName,
+        role: role,
         is_active: true,
         date_joined: new Date().toISOString(),
       };
       
       tokenManager.setTokens('mock-access-token', 'mock-refresh-token');
+      localStorage.setItem('rei_user', JSON.stringify(mockUser));
       
       setState(prev => ({
         ...prev,
@@ -108,6 +147,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       };
       
       tokenManager.setTokens('mock-access-token', 'mock-refresh-token');
+      localStorage.setItem('rei_user', JSON.stringify(mockUser));
       
       setState(prev => ({
         ...prev,
@@ -138,6 +178,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       console.error('Logout error:', error);
     } finally {
       tokenManager.clearTokens();
+      localStorage.removeItem('rei_user');
       setState({
         user: null,
         isAuthenticated: false,
