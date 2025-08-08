@@ -62,16 +62,21 @@ api.interceptors.response.use(
 
 // Auth API
 const authAPI = {
-  login: (credentials: { email: string; password: string }) => {
+  login: (credentials: { username: string; password: string }) => {
     return api.post('/auth/login/', credentials);
   },
 
   register: (userData: {
+    username: string;
     email: string;
     password: string;
+    password_confirm: string;
     first_name: string;
     last_name: string;
-    role: 'ADMIN' | 'INVESTOR' | 'WHOLESALER';
+    role: 'admin' | 'investor' | 'wholesaler';
+    phone_number?: string;
+    company_name?: string;
+    bio?: string;
   }) => {
     return api.post('/auth/register/', userData);
   },

@@ -27,8 +27,8 @@ const Navbar: React.FC = () => {
   const userNavLinks = isAuthenticated ? [
     { name: 'Dashboard', href: '/dashboard' },
     { name: 'Profile', href: '/profile' },
-    ...(user?.role === 'WHOLESALER' ? [{ name: 'My Listings', href: '/my-listings' }] : []),
-    ...(user?.role === 'ADMIN' ? [{ name: 'Admin Panel', href: '/admin' }] : []),
+    ...(user?.role === 'wholesaler' ? [{ name: 'My Listings', href: '/my-listings' }] : []),
+    ...(user?.role === 'admin' ? [{ name: 'Admin Panel', href: '/admin' }] : []),
   ] : [];
 
   return (

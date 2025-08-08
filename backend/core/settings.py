@@ -64,6 +64,7 @@ WSGI_APPLICATION = 'core.wsgi.application'
 
 # Database
 if config('DATABASE_URL', default=None):
+    # Use PostgreSQL for production (Heroku)
     DATABASES = {
         'default': dj_database_url.parse(config('DATABASE_URL'))
     }

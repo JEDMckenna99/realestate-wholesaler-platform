@@ -9,9 +9,9 @@ export const BRAND = {
 
 // User Roles
 export const USER_ROLES = {
-  ADMIN: 'ADMIN',
-  INVESTOR: 'INVESTOR',
-  WHOLESALER: 'WHOLESALER',
+  ADMIN: 'admin',
+  INVESTOR: 'investor',
+  WHOLESALER: 'wholesaler',
 } as const;
 
 // Property Types
