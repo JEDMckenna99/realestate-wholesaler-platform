@@ -16,12 +16,12 @@ def serve_manifest(request):
         from django.http import JsonResponse
         # Return a minimal manifest if file doesn't exist
         return JsonResponse({
-            "short_name": "REI Platform",
-            "name": "Real Estate Investments Platform",
+            "short_name": "REI Central",
+            "name": "REI Central - Real Estate Investments Central",
             "start_url": "/",
             "display": "standalone",
             "theme_color": "#D4AF37",
-            "background_color": "#FFFFFF"
+            "background_color": "#1A1A1A"
         })
 
 @cache_control(max_age=60*60*24)  # Cache for 24 hours

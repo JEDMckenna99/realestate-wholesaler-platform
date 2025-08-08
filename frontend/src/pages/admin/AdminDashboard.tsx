@@ -1,7 +1,6 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Routes, Route, Link, useLocation } from 'react-router-dom';
-import { useQuery, useMutation, useQueryClient } from 'react-query';
-import { listingsAPI, usersAPI } from '../../services/api';
+// import { listingsAPI, usersAPI } from '../../services/api'; // TODO: Re-enable when connecting to real API
 import LoadingSpinner from '../../components/common/LoadingSpinner';
 import { 
   CheckCircleIcon, 
@@ -12,7 +11,7 @@ import {
   ChartBarIcon
 } from '@heroicons/react/24/outline';
 
-const AdminDashboard = () => {
+const AdminDashboard: React.FC = () => {
   const location = useLocation();
 
   const navigation = [
@@ -41,7 +40,7 @@ const AdminDashboard = () => {
                   to={item.href}
                   className={`flex items-center px-3 py-2 text-sm font-medium rounded-md ${
                     isActive
-                      ? 'bg-zillow-blue text-white'
+                      ? 'bg-rei-gold text-white'
                       : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'
                   }`}
                 >
@@ -65,19 +64,64 @@ const AdminDashboard = () => {
 };
 
 // Admin Overview Component
-const AdminOverview = () => {
-  const { data: pendingListings } = useQuery(
-    'admin-pending-listings',
-    () => listingsAPI.getPendingListings()
-  );
+const AdminOverview: React.FC = () => {
+  const [pending, setPending] = useState<any[]>([]);
+  const [users, setUsers] = useState<any[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
 
-  const { data: allUsers } = useQuery(
-    'admin-users',
-    () => usersAPI.getUsers()
-  );
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        setIsLoading(true);
+        // Mock data for now - replace with actual API calls when backend is connected
+        const mockPending = [
+          {
+            id: 1,
+            title: "Investment Duplex",
+            price: 195000,
+            city: "Springfield",
+            state: "IL"
+          }
+        ];
+        
+        const mockUsers = [
+          {
+            id: 1,
+            first_name: "John",
+            last_name: "Smith",
+            email: "john@example.com",
+            role: "wholesaler",
+            is_active: true,
+            created_at: new Date().toISOString()
+          },
+          {
+            id: 2,
+            first_name: "Jane",
+            last_name: "Doe",
+            email: "jane@example.com",
+            role: "investor",
+            is_active: true,
+            created_at: new Date().toISOString()
+          }
+        ];
 
-  const pending = pendingListings?.data || [];
-  const users = allUsers?.data || [];
+        setTimeout(() => {
+          setPending(mockPending);
+          setUsers(mockUsers);
+          setIsLoading(false);
+        }, 500);
+      } catch (error) {
+        console.error('Error fetching admin data:', error);
+        setIsLoading(false);
+      }
+    };
+
+    fetchData();
+  }, []);
+
+  if (isLoading) {
+    return <LoadingSpinner size="lg" />;
+  }
 
   const stats = [
     {
@@ -151,7 +195,7 @@ const AdminOverview = () => {
                     </div>
                     <Link
                       to={`/listings/${listing.id}`}
-                      className="text-zillow-blue hover:text-blue-700 text-sm font-medium"
+                      className="text-rei-gold hover:text-rei-gold-dark text-sm font-medium"
                     >
                       Review
                     </Link>
@@ -201,44 +245,85 @@ const AdminOverview = () => {
 };
 
 // Pending Listings Component
-const PendingListings = () => {
-  const queryClient = useQueryClient();
-  
-  const { data: pendingListings, isLoading } = useQuery(
-    'admin-pending-listings',
-    () => listingsAPI.getPendingListings()
-  );
+const PendingListings: React.FC = () => {
+  const [pending, setPending] = useState<any[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isUpdating, setIsUpdating] = useState(false);
 
-  const approveMutation = useMutation(
-    ({ id, status }) => listingsAPI.approveListing(id, status),
-    {
-      onSuccess: () => {
-        queryClient.invalidateQueries('admin-pending-listings');
-        alert('Listing status updated successfully!');
-      },
-      onError: () => {
-        alert('Failed to update listing status');
+  useEffect(() => {
+    const fetchPendingListings = async () => {
+      try {
+        setIsLoading(true);
+        // Mock data for now - replace with actual API call when backend is connected
+        const mockPending = [
+          {
+            id: 1,
+            title: "Investment Duplex",
+            price: 195000,
+            address: "456 Oak Ave",
+            city: "Springfield",
+            state: "IL",
+            zip_code: "62701",
+            bedrooms: 4,
+            bathrooms: 2,
+            square_feet: 1800,
+            property_type: "multi_family",
+            description: "Great investment opportunity in a growing neighborhood. This duplex features updated kitchens and bathrooms in both units.",
+            wholesaler: {
+              first_name: "John",
+              last_name: "Smith",
+              company_name: "Smith Real Estate"
+            }
+          }
+        ];
+        setTimeout(() => {
+          setPending(mockPending);
+          setIsLoading(false);
+        }, 500);
+      } catch (error) {
+        console.error('Error fetching pending listings:', error);
+        setIsLoading(false);
       }
-    }
-  );
+    };
 
-  const handleApprove = (id) => {
+    fetchPendingListings();
+  }, []);
+
+  const handleApprove = async (id: number) => {
     if (window.confirm('Are you sure you want to approve this listing?')) {
-      approveMutation.mutate({ id, status: 'approved' });
+      try {
+        setIsUpdating(true);
+        // Mock approval - replace with actual API call
+        await new Promise(resolve => setTimeout(resolve, 1000));
+        setPending(prev => prev.filter(item => item.id !== id));
+        alert('Listing approved successfully!');
+      } catch (error) {
+        alert('Failed to approve listing');
+      } finally {
+        setIsUpdating(false);
+      }
     }
   };
 
-  const handleReject = (id) => {
+  const handleReject = async (id: number) => {
     if (window.confirm('Are you sure you want to reject this listing?')) {
-      approveMutation.mutate({ id, status: 'rejected' });
+      try {
+        setIsUpdating(true);
+        // Mock rejection - replace with actual API call
+        await new Promise(resolve => setTimeout(resolve, 1000));
+        setPending(prev => prev.filter(item => item.id !== id));
+        alert('Listing rejected successfully!');
+      } catch (error) {
+        alert('Failed to reject listing');
+      } finally {
+        setIsUpdating(false);
+      }
     }
   };
 
   if (isLoading) {
-    return <LoadingSpinner size="large" />;
+    return <LoadingSpinner size="lg" />;
   }
-
-  const pending = pendingListings?.data || [];
 
   return (
     <div className="bg-white rounded-lg shadow">
@@ -273,7 +358,7 @@ const PendingListings = () => {
                   <div className="flex space-x-2">
                     <button
                       onClick={() => handleApprove(listing.id)}
-                      disabled={approveMutation.isLoading}
+                      disabled={isUpdating}
                       className="flex items-center px-3 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 disabled:opacity-50"
                     >
                       <CheckCircleIcon className="w-4 h-4 mr-1" />
@@ -281,7 +366,7 @@ const PendingListings = () => {
                     </button>
                     <button
                       onClick={() => handleReject(listing.id)}
-                      disabled={approveMutation.isLoading}
+                      disabled={isUpdating}
                       className="flex items-center px-3 py-2 bg-red-600 text-white rounded-md hover:bg-red-700 disabled:opacity-50"
                     >
                       <XCircleIcon className="w-4 h-4 mr-1" />
@@ -289,7 +374,7 @@ const PendingListings = () => {
                     </button>
                     <Link
                       to={`/listings/${listing.id}`}
-                      className="flex items-center px-3 py-2 bg-zillow-blue text-white rounded-md hover:bg-blue-700"
+                      className="flex items-center px-3 py-2 bg-rei-gold text-white rounded-md hover:bg-rei-gold-dark"
                     >
                       View Details
                     </Link>
@@ -334,17 +419,63 @@ const PendingListings = () => {
 };
 
 // User Management Component (basic version)
-const UserManagement = () => {
-  const { data: allUsers, isLoading } = useQuery(
-    'admin-users',
-    () => usersAPI.getUsers()
-  );
+const UserManagement: React.FC = () => {
+  const [users, setUsers] = useState<any[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchUsers = async () => {
+      try {
+        setIsLoading(true);
+        // Mock data for now - replace with actual API call when backend is connected
+        const mockUsers = [
+          {
+            id: 1,
+            first_name: "John",
+            last_name: "Smith",
+            username: "johnsmith",
+            email: "john@example.com",
+            role: "wholesaler",
+            is_active: true,
+            created_at: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString() // 1 week ago
+          },
+          {
+            id: 2,
+            first_name: "Jane",
+            last_name: "Doe",
+            username: "janedoe",
+            email: "jane@example.com",
+            role: "investor",
+            is_active: true,
+            created_at: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString() // 3 days ago
+          },
+          {
+            id: 3,
+            first_name: "Admin",
+            last_name: "User",
+            username: "admin",
+            email: "admin@example.com",
+            role: "admin",
+            is_active: true,
+            created_at: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString() // 1 month ago
+          }
+        ];
+        setTimeout(() => {
+          setUsers(mockUsers);
+          setIsLoading(false);
+        }, 500);
+      } catch (error) {
+        console.error('Error fetching users:', error);
+        setIsLoading(false);
+      }
+    };
+
+    fetchUsers();
+  }, []);
 
   if (isLoading) {
-    return <LoadingSpinner size="large" />;
+    return <LoadingSpinner size="lg" />;
   }
-
-  const users = allUsers?.data || [];
 
   return (
     <div className="bg-white rounded-lg shadow">

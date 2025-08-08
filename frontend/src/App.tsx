@@ -7,8 +7,9 @@ import Footer from './components/layout/Footer';
 import HomePage from './pages/HomePage';
 import LoginPage from './pages/auth/LoginPage';
 import RegisterPage from './pages/auth/RegisterPage';
+import DashboardPage from './pages/DashboardPage';
+import AdminDashboard from './pages/admin/AdminDashboard';
 import ProtectedRoute from './components/auth/ProtectedRoute';
-import LoadingSpinner from './components/common/LoadingSpinner';
 
 const App: React.FC = () => {
   return (
@@ -27,20 +28,14 @@ const App: React.FC = () => {
               {/* Protected routes */}
               <Route path="/dashboard" element={
                 <ProtectedRoute>
-                  <div className="min-h-screen flex items-center justify-center">
-                    <div className="text-center">
-                      <h1 className="text-4xl font-elegant font-bold text-rei-black mb-4">
-                        Dashboard
-                      </h1>
-                      <p className="text-xl text-rei-text-gray mb-8">
-                        Welcome to your REI dashboard!
-                      </p>
-                      <LoadingSpinner size="lg" />
-                      <p className="text-rei-text-gray mt-4">
-                        Phase 2 Core Components Complete! 🎉
-                      </p>
-                    </div>
-                  </div>
+                  <DashboardPage />
+                </ProtectedRoute>
+              } />
+              
+              {/* Admin routes */}
+              <Route path="/admin/*" element={
+                <ProtectedRoute requiredRole="ADMIN">
+                  <AdminDashboard />
                 </ProtectedRoute>
               } />
               

@@ -182,6 +182,11 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     }));
   };
 
+  // Role helper functions
+  const isAdmin = state.user?.role === 'ADMIN';
+  const isWholesaler = state.user?.role === 'WHOLESALER';
+  const isInvestor = state.user?.role === 'INVESTOR';
+
   const value: AuthContextType = {
     ...state,
     login,
@@ -189,6 +194,9 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     logout,
     updateProfile,
     clearError,
+    isAdmin,
+    isWholesaler,
+    isInvestor,
   };
 
   return (

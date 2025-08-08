@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="192" height="192" viewBox="0 0 192 192" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Outer circle -->
+  <circle cx="96" cy="96" r="90" stroke="#D4AF37" stroke-width="12" fill="#1A1A1A"/>
+  
+  <!-- House icon at top -->
+  <g transform="translate(96, 38)">
+    <!-- Roof -->
+    <path d="M-14 0 L0 -11 L14 0 Z" fill="#D4AF37"/>
+    <!-- House base -->
+    <rect x="-11" y="0" width="22" height="15" fill="#D4AF37"/>
+    <!-- Windows -->
+    <rect x="-7" y="3" width="3.5" height="3.5" fill="#1A1A1A"/>
+    <rect x="3.5" y="3" width="3.5" height="3.5" fill="#1A1A1A"/>
+    <rect x="-7" y="9" width="3.5" height="3.5" fill="#1A1A1A"/>
+    <rect x="3.5" y="9" width="3.5" height="3.5" fill="#1A1A1A"/>
+  </g>
+  
+  <!-- REI text -->
+  <text x="96" y="105" text-anchor="middle" font-family="serif" font-size="40" font-weight="bold" fill="#D4AF37">REI</text>
+  
+  <!-- CENTRAL text -->
+  <text x="96" y="135" text-anchor="middle" font-family="serif" font-size="17" font-weight="bold" fill="#D4AF37" letter-spacing="2px">CENTRAL</text>
+</svg>

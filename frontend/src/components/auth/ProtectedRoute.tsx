@@ -6,12 +6,14 @@ import LoadingSpinner from '../common/LoadingSpinner';
 interface ProtectedRouteProps {
   children: ReactNode;
   roles?: string[];
+  requiredRole?: string;
   requireAuth?: boolean;
 }
 
 const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
   children,
   roles = [],
+  requiredRole,
   requireAuth = true,
 }) => {
   const { user, isAuthenticated, isLoading } = useAuth();
@@ -41,7 +43,8 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
   }
 
   // Check role-based access
-  if (roles.length > 0 && user && !roles.includes(user.role)) {
+  const requiredRoles = requiredRole ? [requiredRole] : roles;
+  if (requiredRoles.length > 0 && user && !requiredRoles.includes(user.role)) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-rei-off-white">
         <div className="max-w-md mx-auto text-center p-8">
@@ -65,11 +68,11 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
           </h2>
           <p className="text-rei-text-gray mb-6">
             You don't have permission to access this page. This area is restricted to{' '}
-            {roles.map((role, index) => (
+            {requiredRoles.map((role, index) => (
               <span key={role}>
                 {role.toLowerCase()}
-                {index < roles.length - 1 && index === roles.length - 2 ? ' and ' : 
-                 index < roles.length - 1 ? ', ' : ''}
+                {index < requiredRoles.length - 1 && index === requiredRoles.length - 2 ? ' and ' : 
+                 index < requiredRoles.length - 1 ? ', ' : ''}
               </span>
             ))} users only.
           </p>

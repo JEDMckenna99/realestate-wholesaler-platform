@@ -41,4 +41,7 @@ export interface AuthContextType extends AuthState {
   logout: () => void;
   updateProfile: (data: Partial<User>) => Promise<void>;
   clearError: () => void;
+  isAdmin: boolean;
+  isWholesaler: boolean;
+  isInvestor: boolean;
 }

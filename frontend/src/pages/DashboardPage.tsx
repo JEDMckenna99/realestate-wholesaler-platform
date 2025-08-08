@@ -1,8 +1,7 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { Link } from 'react-router-dom';
-import { useQuery } from 'react-query';
-import { listingsAPI, interestAPI } from '../services/api';
+// import { listingsAPI, interestAPI } from '../services/api'; // TODO: Re-enable when connecting to real API
 import LoadingSpinner from '../components/common/LoadingSpinner';
 import { 
   PlusIcon, 
@@ -13,7 +12,7 @@ import {
   ClockIcon
 } from '@heroicons/react/24/outline';
 
-const DashboardPage = () => {
+const DashboardPage: React.FC = () => {
   const { user, isWholesaler, isInvestor, isAdmin } = useAuth();
 
   return (
@@ -22,7 +21,7 @@ const DashboardPage = () => {
         {/* Header */}
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-gray-900">
-            Welcome back, {user?.first_name || user?.username}!
+            Welcome back, {user?.first_name || user?.email}!
           </h1>
           <p className="text-gray-600 mt-2">
             {isWholesaler && "Manage your property listings and track investor interest."}
@@ -36,10 +35,10 @@ const DashboardPage = () => {
           {isWholesaler && (
             <Link
               to="/create-listing"
-              className="bg-white p-6 rounded-lg shadow-lg hover:shadow-xl transition-shadow duration-200 border-l-4 border-zillow-blue"
+              className="bg-white p-6 rounded-lg shadow-lg hover:shadow-xl transition-shadow duration-200 border-l-4 border-rei-gold"
             >
               <div className="flex items-center">
-                <PlusIcon className="w-8 h-8 text-zillow-blue mr-4" />
+                <PlusIcon className="w-8 h-8 text-rei-gold mr-4" />
                 <div>
                   <h3 className="text-lg font-semibold text-gray-900">Add New Listing</h3>
                   <p className="text-gray-600">List a new property for investors</p>
@@ -50,10 +49,10 @@ const DashboardPage = () => {
 
           <Link
             to="/"
-            className="bg-white p-6 rounded-lg shadow-lg hover:shadow-xl transition-shadow duration-200 border-l-4 border-zillow-green"
+            className="bg-white p-6 rounded-lg shadow-lg hover:shadow-xl transition-shadow duration-200 border-l-4 border-rei-gold-light"
           >
             <div className="flex items-center">
-              <HomeIcon className="w-8 h-8 text-zillow-green mr-4" />
+              <HomeIcon className="w-8 h-8 text-rei-gold-light mr-4" />
               <div>
                 <h3 className="text-lg font-semibold text-gray-900">Browse Properties</h3>
                 <p className="text-gray-600">Explore available listings</p>
@@ -63,10 +62,10 @@ const DashboardPage = () => {
 
           <Link
             to="/profile"
-            className="bg-white p-6 rounded-lg shadow-lg hover:shadow-xl transition-shadow duration-200 border-l-4 border-purple-500"
+            className="bg-white p-6 rounded-lg shadow-lg hover:shadow-xl transition-shadow duration-200 border-l-4 border-rei-black-light"
           >
             <div className="flex items-center">
-              <EyeIcon className="w-8 h-8 text-purple-500 mr-4" />
+              <EyeIcon className="w-8 h-8 text-rei-black-light mr-4" />
               <div>
                 <h3 className="text-lg font-semibold text-gray-900">View Profile</h3>
                 <p className="text-gray-600">Update your information</p>
@@ -100,16 +99,53 @@ const DashboardPage = () => {
 };
 
 // Wholesaler Dashboard Component
-const WholesalerDashboard = () => {
-  const { data: myListings, isLoading } = useQuery(
-    'my-listings',
-    () => listingsAPI.getMyListings()
-  );
+const WholesalerDashboard: React.FC = () => {
+  const [listings, setListings] = useState<any[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
 
-  const listings = myListings?.data || [];
+  useEffect(() => {
+    const fetchMyListings = async () => {
+      try {
+        setIsLoading(true);
+        // Mock data for now - replace with actual API call when backend is connected
+        const mockListings = [
+          {
+            id: 1,
+            title: "Beautiful Family Home",
+            price: 285000,
+            status: "approved",
+            address: "123 Main St, Springfield, IL"
+          },
+          {
+            id: 2,
+            title: "Investment Duplex",
+            price: 195000,
+            status: "pending",
+            address: "456 Oak Ave, Springfield, IL"
+          },
+          {
+            id: 3,
+            title: "Fixer Upper Special",
+            price: 125000,
+            status: "rejected",
+            address: "789 Pine St, Springfield, IL"
+          }
+        ];
+        setTimeout(() => {
+          setListings(mockListings);
+          setIsLoading(false);
+        }, 500);
+      } catch (error) {
+        console.error('Error fetching listings:', error);
+        setIsLoading(false);
+      }
+    };
+
+    fetchMyListings();
+  }, []);
 
   if (isLoading) {
-    return <LoadingSpinner size="large" />;
+    return <LoadingSpinner size="lg" />;
   }
 
   return (
@@ -175,7 +211,7 @@ const WholesalerDashboard = () => {
                     </span>
                     <Link
                       to={`/listings/${listing.id}`}
-                      className="text-zillow-blue hover:text-blue-700"
+                      className="text-rei-gold hover:text-rei-gold-dark"
                     >
                       View
                     </Link>
@@ -191,16 +227,46 @@ const WholesalerDashboard = () => {
 };
 
 // Investor Dashboard Component
-const InvestorDashboard = () => {
-  const { data: interests, isLoading } = useQuery(
-    'my-interests',
-    () => interestAPI.getInterests()
-  );
+const InvestorDashboard: React.FC = () => {
+  const [myInterests, setMyInterests] = useState<any[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
 
-  const myInterests = interests?.data || [];
+  useEffect(() => {
+    const fetchMyInterests = async () => {
+      try {
+        setIsLoading(true);
+        // Mock data for now - replace with actual API call when backend is connected
+        const mockInterests = [
+          {
+            id: 1,
+            listing_title: "Beautiful Family Home",
+            created_at: new Date().toISOString(),
+            is_contacted: true,
+            listing: 1
+          },
+          {
+            id: 2,
+            listing_title: "Investment Duplex",
+            created_at: new Date(Date.now() - 86400000).toISOString(), // 1 day ago
+            is_contacted: false,
+            listing: 2
+          }
+        ];
+        setTimeout(() => {
+          setMyInterests(mockInterests);
+          setIsLoading(false);
+        }, 500);
+      } catch (error) {
+        console.error('Error fetching interests:', error);
+        setIsLoading(false);
+      }
+    };
+
+    fetchMyInterests();
+  }, []);
 
   if (isLoading) {
-    return <LoadingSpinner size="large" />;
+    return <LoadingSpinner size="lg" />;
   }
 
   return (
@@ -260,7 +326,7 @@ const InvestorDashboard = () => {
                     </span>
                     <Link
                       to={`/listings/${interest.listing}`}
-                      className="text-zillow-blue hover:text-blue-700"
+                      className="text-rei-gold hover:text-rei-gold-dark"
                     >
                       View Property
                     </Link>
@@ -276,16 +342,41 @@ const InvestorDashboard = () => {
 };
 
 // Admin Dashboard Component (basic version)
-const AdminDashboard = () => {
-  const { data: pendingListings, isLoading } = useQuery(
-    'pending-listings',
-    () => listingsAPI.getPendingListings()
-  );
+const AdminDashboard: React.FC = () => {
+  const [pending, setPending] = useState<any[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
 
-  const pending = pendingListings?.data || [];
+  useEffect(() => {
+    const fetchPendingListings = async () => {
+      try {
+        setIsLoading(true);
+        // Mock data for now - replace with actual API call when backend is connected
+        const mockPending = [
+          {
+            id: 2,
+            title: "Investment Duplex",
+            price: 195000,
+            wholesaler: {
+              first_name: "John",
+              last_name: "Smith"
+            }
+          }
+        ];
+        setTimeout(() => {
+          setPending(mockPending);
+          setIsLoading(false);
+        }, 500);
+      } catch (error) {
+        console.error('Error fetching pending listings:', error);
+        setIsLoading(false);
+      }
+    };
+
+    fetchPendingListings();
+  }, []);
 
   if (isLoading) {
-    return <LoadingSpinner size="large" />;
+    return <LoadingSpinner size="lg" />;
   }
 
   return (
@@ -328,7 +419,7 @@ const AdminDashboard = () => {
                     </span>
                     <Link
                       to={`/listings/${listing.id}`}
-                      className="text-zillow-blue hover:text-blue-700"
+                      className="text-rei-gold hover:text-rei-gold-dark"
                     >
                       Review
                     </Link>
