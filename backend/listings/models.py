@@ -136,3 +136,68 @@ class Interest(models.Model):
     
     def __str__(self):
         return f"{self.investor.username} interested in {self.listing.title}"
+
+class Deal(models.Model):
+    """Track completed deals/transactions"""
+    DEAL_STATUS_CHOICES = (
+        ('pending', 'Pending'),
+        ('closed', 'Closed'),
+        ('cancelled', 'Cancelled'),
+    )
+    
+    listing = models.ForeignKey(Listing, on_delete=models.CASCADE, related_name='deals')
+    investor = models.ForeignKey(User, on_delete=models.CASCADE, related_name='investor_deals')
+    wholesaler = models.ForeignKey(User, on_delete=models.CASCADE, related_name='wholesaler_deals')
+    
+    # Financial details
+    purchase_price = models.DecimalField(max_digits=12, decimal_places=2)
+    wholesaler_fee = models.DecimalField(max_digits=10, decimal_places=2)
+    closing_costs = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    
+    # Deal info
+    status = models.CharField(max_length=20, choices=DEAL_STATUS_CHOICES, default='pending')
+    contract_date = models.DateField()
+    closing_date = models.DateField(null=True, blank=True)
+    notes = models.TextField(blank=True)
+    
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    
+    class Meta:
+        ordering = ['-created_at']
+    
+    def __str__(self):
+        return f"Deal: {self.listing.title} - ${self.purchase_price:,.2f}"
+    
+    @property
+    def total_investor_cost(self):
+        return self.purchase_price + self.closing_costs
+    
+    @property
+    def is_closed(self):
+        return self.status == 'closed'
+
+class UserAnalytics(models.Model):
+    """Track user activity and engagement metrics"""
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='analytics')
+    
+    # Activity metrics
+    last_login_date = models.DateTimeField(null=True, blank=True)
+    total_logins = models.PositiveIntegerField(default=0)
+    listings_created = models.PositiveIntegerField(default=0)
+    interests_shown = models.PositiveIntegerField(default=0)
+    deals_completed = models.PositiveIntegerField(default=0)
+    
+    # Financial metrics
+    total_revenue = models.DecimalField(max_digits=15, decimal_places=2, default=0)  # For wholesalers
+    total_invested = models.DecimalField(max_digits=15, decimal_places=2, default=0)  # For investors
+    
+    # Engagement
+    profile_completeness = models.PositiveIntegerField(default=0)  # Percentage
+    is_active = models.BooleanField(default=True)
+    
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    
+    def __str__(self):
+        return f"Analytics for {self.user.username}"

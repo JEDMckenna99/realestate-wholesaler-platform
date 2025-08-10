@@ -163,7 +163,9 @@ const interestAPI = {
   createInterest: (data: {
     listing: number;
     message?: string;
-    contact_method: 'email' | 'phone';
+    phone_number?: string;
+    preferred_contact_method?: string;
+    contact_method?: 'email' | 'phone';
   }) => {
     return api.post('/listings/interest/', data);
   },
@@ -171,6 +173,11 @@ const interestAPI = {
   // Get user's interests
   getInterests: () => {
     return api.get('/listings/interests/');
+  },
+
+  // Mark interest as contacted (wholesaler only)
+  markInterestContacted: (id: number | string) => {
+    return api.post(`/listings/interests/${id}/contacted/`);
   },
 };
 
@@ -215,5 +222,55 @@ const notificationsAPI = {
   },
 };
 
-export { authAPI, listingsAPI, interestAPI, usersAPI, notificationsAPI };
+// Deals API
+const dealsAPI = {
+  // Get all deals for current user
+  getDeals: () => {
+    return api.get('/listings/deals/');
+  },
+
+  // Create new deal
+  createDeal: (data: {
+    listing: number;
+    investor: number;
+    purchase_price: number;
+    wholesaler_fee: number;
+    closing_costs?: number;
+    contract_date: string;
+    closing_date?: string;
+    notes?: string;
+  }) => {
+    return api.post('/listings/deals/create/', data);
+  },
+
+  // Get single deal
+  getDeal: (id: number | string) => {
+    return api.get(`/listings/deals/${id}/`);
+  },
+
+  // Update deal
+  updateDeal: (id: number | string, data: any) => {
+    return api.patch(`/listings/deals/${id}/`, data);
+  },
+};
+
+// Analytics API
+const analyticsAPI = {
+  // Get dashboard statistics
+  getDashboardStats: () => {
+    return api.get('/listings/dashboard/stats/');
+  },
+
+  // Get user analytics
+  getUserAnalytics: () => {
+    return api.get('/listings/analytics/');
+  },
+
+  // Get admin analytics (admin only)
+  getAdminAnalytics: () => {
+    return api.get('/listings/admin/analytics/');
+  },
+};
+
+export { authAPI, listingsAPI, interestAPI, usersAPI, notificationsAPI, dealsAPI, analyticsAPI };
 export default api;

@@ -3,14 +3,17 @@ from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
 from django.db.models import Q
 from django.utils import timezone
-from .models import Listing, Interest, ListingImage
+from .models import Listing, Interest, ListingImage, Deal, UserAnalytics
 from .serializers import (
     ListingSerializer, 
     ListingCreateUpdateSerializer,
     ListingApprovalSerializer,
     InterestSerializer,
     ListingSearchSerializer,
-    ListingImageSerializer
+    ListingImageSerializer,
+    DealSerializer,
+    DealCreateSerializer,
+    UserAnalyticsSerializer
 )
 from notifications.utils import send_listing_approval_notification, send_interest_notification
 
@@ -231,3 +234,145 @@ def search_filters(request):
             'max': max_price
         }
     })
+
+# Deal Views
+class DealListView(generics.ListAPIView):
+    serializer_class = DealSerializer
+    permission_classes = [permissions.IsAuthenticated]
+    
+    def get_queryset(self):
+        user = self.request.user
+        if user.is_admin:
+            return Deal.objects.all()
+        elif user.is_wholesaler:
+            return Deal.objects.filter(wholesaler=user)
+        elif user.is_investor:
+            return Deal.objects.filter(investor=user)
+        return Deal.objects.none()
+
+class DealCreateView(generics.CreateAPIView):
+    serializer_class = DealCreateSerializer
+    permission_classes = [permissions.IsAuthenticated]
+    
+    def perform_create(self, serializer):
+        if not (self.request.user.is_admin or self.request.user.is_wholesaler):
+            raise permissions.PermissionDenied("Only admins and wholesalers can create deals")
+        serializer.save()
+
+class DealDetailView(generics.RetrieveUpdateAPIView):
+    serializer_class = DealSerializer
+    permission_classes = [permissions.IsAuthenticated]
+    
+    def get_queryset(self):
+        user = self.request.user
+        if user.is_admin:
+            return Deal.objects.all()
+        elif user.is_wholesaler:
+            return Deal.objects.filter(wholesaler=user)
+        elif user.is_investor:
+            return Deal.objects.filter(investor=user)
+        return Deal.objects.none()
+
+# Analytics Views
+class UserAnalyticsView(generics.RetrieveAPIView):
+    serializer_class = UserAnalyticsSerializer
+    permission_classes = [permissions.IsAuthenticated]
+    
+    def get_object(self):
+        analytics, created = UserAnalytics.objects.get_or_create(user=self.request.user)
+        return analytics
+
+class AdminAnalyticsView(generics.ListAPIView):
+    serializer_class = UserAnalyticsSerializer
+    permission_classes = [permissions.IsAuthenticated]
+    
+    def get_queryset(self):
+        if not self.request.user.is_admin:
+            raise permissions.PermissionDenied("Admin access required")
+        return UserAnalytics.objects.all()
+
+@api_view(['GET'])
+@permission_classes([permissions.IsAuthenticated])
+def dashboard_stats(request):
+    """Get dashboard statistics for the current user"""
+    user = request.user
+    
+    if user.is_admin:
+        # Admin dashboard stats
+        from django.contrib.auth import get_user_model
+        User = get_user_model()
+        
+        total_users = User.objects.count()
+        total_wholesalers = User.objects.filter(role='wholesaler').count()
+        total_investors = User.objects.filter(role='investor').count()
+        pending_listings = Listing.objects.filter(status='pending').count()
+        approved_listings = Listing.objects.filter(status='approved').count()
+        total_interests = Interest.objects.count()
+        total_deals = Deal.objects.count()
+        
+        stats = {
+            'total_users': total_users,
+            'total_wholesalers': total_wholesalers,
+            'total_investors': total_investors,
+            'pending_listings': pending_listings,
+            'approved_listings': approved_listings,
+            'total_interests': total_interests,
+            'total_deals': total_deals
+        }
+    
+    elif user.is_wholesaler:
+        # Wholesaler dashboard stats
+        my_listings = Listing.objects.filter(wholesaler=user)
+        pending_listings = my_listings.filter(status='pending').count()
+        approved_listings = my_listings.filter(status='approved').count()
+        rejected_listings = my_listings.filter(status='rejected').count()
+        sold_listings = my_listings.filter(status='sold').count()
+        total_interests = Interest.objects.filter(listing__wholesaler=user).count()
+        my_deals = Deal.objects.filter(wholesaler=user)
+        total_revenue = sum(deal.wholesaler_fee for deal in my_deals.filter(status='closed'))
+        
+        stats = {
+            'pending_listings': pending_listings,
+            'approved_listings': approved_listings,
+            'rejected_listings': rejected_listings,
+            'sold_listings': sold_listings,
+            'total_interests': total_interests,
+            'total_deals': my_deals.count(),
+            'total_revenue': total_revenue
+        }
+    
+    elif user.is_investor:
+        # Investor dashboard stats
+        my_interests = Interest.objects.filter(investor=user)
+        total_interests = my_interests.count()
+        contacted_interests = my_interests.filter(is_contacted=True).count()
+        my_deals = Deal.objects.filter(investor=user)
+        total_invested = sum(deal.total_investor_cost for deal in my_deals.filter(status='closed'))
+        
+        stats = {
+            'total_interests': total_interests,
+            'contacted_interests': contacted_interests,
+            'pending_deals': my_deals.filter(status='pending').count(),
+            'closed_deals': my_deals.filter(status='closed').count(),
+            'total_invested': total_invested
+        }
+    
+    else:
+        stats = {}
+    
+    return Response(stats)
+
+@api_view(['POST'])
+@permission_classes([permissions.IsAuthenticated])
+def mark_interest_contacted(request, pk):
+    """Mark an interest as contacted (for wholesalers)"""
+    if not request.user.is_wholesaler:
+        return Response({'error': 'Permission denied'}, status=status.HTTP_403_FORBIDDEN)
+    
+    try:
+        interest = Interest.objects.get(pk=pk, listing__wholesaler=request.user)
+        interest.is_contacted = True
+        interest.save()
+        return Response({'success': True})
+    except Interest.DoesNotExist:
+        return Response({'error': 'Interest not found'}, status=status.HTTP_404_NOT_FOUND)

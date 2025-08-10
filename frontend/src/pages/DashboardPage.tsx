@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { Link } from 'react-router-dom';
-// import { listingsAPI, interestAPI } from '../services/api'; // TODO: Re-enable when connecting to real API
+import { listingsAPI, interestAPI, dealsAPI, analyticsAPI } from '../services/api';
 import LoadingSpinner from '../components/common/LoadingSpinner';
 import { 
   PlusIcon, 
@@ -101,47 +101,35 @@ const DashboardPage: React.FC = () => {
 // Wholesaler Dashboard Component
 const WholesalerDashboard: React.FC = () => {
   const [listings, setListings] = useState<any[]>([]);
+  const [stats, setStats] = useState<any>({});
+  const [interests, setInterests] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    const fetchMyListings = async () => {
+    const fetchData = async () => {
       try {
         setIsLoading(true);
-        // Mock data for now - replace with actual API call when backend is connected
-        const mockListings = [
-          {
-            id: 1,
-            title: "Beautiful Family Home",
-            price: 285000,
-            status: "approved",
-            address: "123 Main St, Springfield, IL"
-          },
-          {
-            id: 2,
-            title: "Investment Duplex",
-            price: 195000,
-            status: "pending",
-            address: "456 Oak Ave, Springfield, IL"
-          },
-          {
-            id: 3,
-            title: "Fixer Upper Special",
-            price: 125000,
-            status: "rejected",
-            address: "789 Pine St, Springfield, IL"
-          }
-        ];
-        setTimeout(() => {
-          setListings(mockListings);
-          setIsLoading(false);
-        }, 500);
+        const [listingsResponse, statsResponse, interestsResponse] = await Promise.all([
+          listingsAPI.getMyListings(),
+          analyticsAPI.getDashboardStats(),
+          interestAPI.getInterests()
+        ]);
+        
+        setListings(listingsResponse.data);
+        setStats(statsResponse.data);
+        setInterests(interestsResponse.data);
       } catch (error) {
-        console.error('Error fetching listings:', error);
+        console.error('Error fetching wholesaler data:', error);
+        // Fallback to mock data if API fails
+        setListings([]);
+        setStats({});
+        setInterests([]);
+      } finally {
         setIsLoading(false);
       }
     };
 
-    fetchMyListings();
+    fetchData();
   }, []);
 
   if (isLoading) {
@@ -229,40 +217,35 @@ const WholesalerDashboard: React.FC = () => {
 // Investor Dashboard Component
 const InvestorDashboard: React.FC = () => {
   const [myInterests, setMyInterests] = useState<any[]>([]);
+  const [stats, setStats] = useState<any>({});
+  const [deals, setDeals] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    const fetchMyInterests = async () => {
+    const fetchData = async () => {
       try {
         setIsLoading(true);
-        // Mock data for now - replace with actual API call when backend is connected
-        const mockInterests = [
-          {
-            id: 1,
-            listing_title: "Beautiful Family Home",
-            created_at: new Date().toISOString(),
-            is_contacted: true,
-            listing: 1
-          },
-          {
-            id: 2,
-            listing_title: "Investment Duplex",
-            created_at: new Date(Date.now() - 86400000).toISOString(), // 1 day ago
-            is_contacted: false,
-            listing: 2
-          }
-        ];
-        setTimeout(() => {
-          setMyInterests(mockInterests);
-          setIsLoading(false);
-        }, 500);
+        const [interestsResponse, statsResponse, dealsResponse] = await Promise.all([
+          interestAPI.getInterests(),
+          analyticsAPI.getDashboardStats(),
+          dealsAPI.getDeals()
+        ]);
+        
+        setMyInterests(interestsResponse.data);
+        setStats(statsResponse.data);
+        setDeals(dealsResponse.data);
       } catch (error) {
-        console.error('Error fetching interests:', error);
+        console.error('Error fetching investor data:', error);
+        // Fallback to empty data if API fails
+        setMyInterests([]);
+        setStats({});
+        setDeals([]);
+      } finally {
         setIsLoading(false);
       }
     };
 
-    fetchMyInterests();
+    fetchData();
   }, []);
 
   if (isLoading) {

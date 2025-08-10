@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Routes, Route, Link, useLocation } from 'react-router-dom';
-// import { listingsAPI, usersAPI } from '../../services/api'; // TODO: Re-enable when connecting to real API
+import { listingsAPI, usersAPI, analyticsAPI } from '../../services/api';
 import LoadingSpinner from '../../components/common/LoadingSpinner';
 import { 
   CheckCircleIcon, 
@@ -67,51 +67,29 @@ const AdminDashboard: React.FC = () => {
 const AdminOverview: React.FC = () => {
   const [pending, setPending] = useState<any[]>([]);
   const [users, setUsers] = useState<any[]>([]);
+  const [stats, setStats] = useState<any>({});
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     const fetchData = async () => {
       try {
         setIsLoading(true);
-        // Mock data for now - replace with actual API calls when backend is connected
-        const mockPending = [
-          {
-            id: 1,
-            title: "Investment Duplex",
-            price: 195000,
-            city: "Springfield",
-            state: "IL"
-          }
-        ];
+        const [pendingResponse, usersResponse, statsResponse] = await Promise.all([
+          listingsAPI.getPendingListings(),
+          usersAPI.getUsers(),
+          analyticsAPI.getDashboardStats()
+        ]);
         
-        const mockUsers = [
-          {
-            id: 1,
-            first_name: "John",
-            last_name: "Smith",
-            email: "john@example.com",
-            role: "wholesaler",
-            is_active: true,
-            created_at: new Date().toISOString()
-          },
-          {
-            id: 2,
-            first_name: "Jane",
-            last_name: "Doe",
-            email: "jane@example.com",
-            role: "investor",
-            is_active: true,
-            created_at: new Date().toISOString()
-          }
-        ];
-
-        setTimeout(() => {
-          setPending(mockPending);
-          setUsers(mockUsers);
-          setIsLoading(false);
-        }, 500);
+        setPending(pendingResponse.data);
+        setUsers(usersResponse.data);
+        setStats(statsResponse.data);
       } catch (error) {
         console.error('Error fetching admin data:', error);
+        // Fallback to empty data if API fails
+        setPending([]);
+        setUsers([]);
+        setStats({});
+      } finally {
         setIsLoading(false);
       }
     };
@@ -123,31 +101,31 @@ const AdminOverview: React.FC = () => {
     return <LoadingSpinner size="lg" />;
   }
 
-  const stats = [
+  const statsData = [
     {
       name: 'Pending Listings',
-      value: pending.length,
+      value: stats.pending_listings || pending.length,
       icon: ClockIcon,
       color: 'text-yellow-600',
       bgColor: 'bg-yellow-100',
     },
     {
       name: 'Total Users',
-      value: users.length,
+      value: stats.total_users || users.length,
       icon: UsersIcon,
       color: 'text-blue-600',
       bgColor: 'bg-blue-100',
     },
     {
       name: 'Wholesalers',
-      value: users.filter(u => u.role === 'wholesaler').length,
+      value: stats.total_wholesalers || users.filter(u => u.role === 'wholesaler').length,
       icon: HomeIcon,
       color: 'text-green-600',
       bgColor: 'bg-green-100',
     },
     {
       name: 'Investors',
-      value: users.filter(u => u.role === 'investor').length,
+      value: stats.total_investors || users.filter(u => u.role === 'investor').length,
       icon: ChartBarIcon,
       color: 'text-purple-600',
       bgColor: 'bg-purple-100',
@@ -158,7 +136,7 @@ const AdminOverview: React.FC = () => {
     <div className="space-y-8">
       {/* Stats */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        {stats.map((stat) => (
+        {statsData.map((stat) => (
           <div key={stat.name} className="bg-white rounded-lg shadow p-6">
             <div className="flex items-center">
               <div className={`p-3 rounded-md ${stat.bgColor}`}>

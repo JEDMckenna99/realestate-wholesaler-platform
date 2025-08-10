@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import Listing, ListingImage, Interest
+from .models import Listing, ListingImage, Interest, Deal, UserAnalytics
 from users.serializers import UserSerializer
 
 class ListingImageSerializer(serializers.ModelSerializer):
@@ -85,3 +85,46 @@ class ListingSearchSerializer(serializers.Serializer):
     max_square_feet = serializers.IntegerField(required=False)
     has_pool = serializers.BooleanField(required=False)
     has_basement = serializers.BooleanField(required=False)
+
+class DealSerializer(serializers.ModelSerializer):
+    listing_title = serializers.CharField(source='listing.title', read_only=True)
+    listing_address = serializers.CharField(source='listing.address', read_only=True)
+    investor_name = serializers.CharField(source='investor.get_full_name', read_only=True)
+    wholesaler_name = serializers.CharField(source='wholesaler.get_full_name', read_only=True)
+    total_investor_cost = serializers.ReadOnlyField()
+    
+    class Meta:
+        model = Deal
+        fields = [
+            'id', 'listing', 'listing_title', 'listing_address', 'investor', 'investor_name',
+            'wholesaler', 'wholesaler_name', 'purchase_price', 'wholesaler_fee', 
+            'closing_costs', 'total_investor_cost', 'status', 'contract_date', 
+            'closing_date', 'notes', 'created_at', 'updated_at'
+        ]
+        read_only_fields = ['id', 'created_at', 'updated_at']
+
+class DealCreateSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Deal
+        fields = [
+            'listing', 'investor', 'purchase_price', 'wholesaler_fee', 
+            'closing_costs', 'contract_date', 'closing_date', 'notes'
+        ]
+    
+    def create(self, validated_data):
+        # Set wholesaler from the listing
+        validated_data['wholesaler'] = validated_data['listing'].wholesaler
+        return super().create(validated_data)
+
+class UserAnalyticsSerializer(serializers.ModelSerializer):
+    user_name = serializers.CharField(source='user.get_full_name', read_only=True)
+    user_role = serializers.CharField(source='user.get_role_display', read_only=True)
+    
+    class Meta:
+        model = UserAnalytics
+        fields = [
+            'id', 'user', 'user_name', 'user_role', 'last_login_date', 'total_logins',
+            'listings_created', 'interests_shown', 'deals_completed', 'total_revenue',
+            'total_invested', 'profile_completeness', 'is_active', 'created_at', 'updated_at'
+        ]
+        read_only_fields = ['id', 'user', 'created_at', 'updated_at']

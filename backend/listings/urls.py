@@ -23,4 +23,17 @@ urlpatterns = [
     
     # Image upload
     path('images/upload/', views.ListingImageUploadView.as_view(), name='upload_image'),
+    
+    # Deal management
+    path('deals/', views.DealListView.as_view(), name='deal_list'),
+    path('deals/create/', views.DealCreateView.as_view(), name='deal_create'),
+    path('deals/<int:pk>/', views.DealDetailView.as_view(), name='deal_detail'),
+    
+    # Analytics and stats
+    path('analytics/', views.UserAnalyticsView.as_view(), name='user_analytics'),
+    path('admin/analytics/', views.AdminAnalyticsView.as_view(), name='admin_analytics'),
+    path('dashboard/stats/', views.dashboard_stats, name='dashboard_stats'),
+    
+    # Interest management
+    path('interests/<int:pk>/contacted/', views.mark_interest_contacted, name='mark_interest_contacted'),
 ]
