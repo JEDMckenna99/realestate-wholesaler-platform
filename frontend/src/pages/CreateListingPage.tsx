@@ -72,7 +72,12 @@ const CreateListingPage: React.FC = () => {
       
       // Create the listing first
       const response = await listingsAPI.createListing(data);
-      const listingId = response.data.id;
+      console.log('Listing creation response:', response.data); // Debug log
+      const listingId = response.data?.id || response.data?.pk;
+      
+      if (!listingId) {
+        throw new Error('Failed to get listing ID from response');
+      }
       
       // Upload images if any are selected
       if (selectedImages.length > 0) {

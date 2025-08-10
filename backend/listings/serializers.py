@@ -33,12 +33,13 @@ class ListingCreateUpdateSerializer(serializers.ModelSerializer):
     class Meta:
         model = Listing
         fields = [
-            'title', 'description', 'price', 'property_type',
+            'id', 'title', 'description', 'price', 'property_type',
             'address', 'city', 'state', 'zip_code', 'area_code',
             'bedrooms', 'bathrooms', 'square_feet', 'lot_size', 'year_built',
             'garage_spaces', 'has_pool', 'has_basement', 'is_furnished',
             'estimated_repair_cost', 'arv', 'keywords'
         ]
+        read_only_fields = ['id']
     
     def create(self, validated_data):
         validated_data['wholesaler'] = self.context['request'].user
