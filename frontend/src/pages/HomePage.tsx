@@ -4,7 +4,7 @@ import LoadingSpinner from '../components/common/LoadingSpinner';
 import Button from '../components/common/Button';
 import Input from '../components/common/Input';
 import Select from '../components/common/Select';
-import { BRAND, IMAGE_CONFIG, PRICE_RANGES, PROPERTY_TYPES } from '../utils/constants';
+import { BRAND, IMAGE_CONFIG, PROPERTY_TYPES } from '../utils/constants';
 import { 
   MagnifyingGlassIcon, 
   MapPinIcon, 
@@ -86,16 +86,16 @@ const HomePage: React.FC = () => {
   ];
   const listingsData = { results: mockListings };
 
-  // Mock filters data for demo
-  const filtersData = {
-    property_types: ['House', 'Condo', 'Townhouse'],
-    price_ranges: [
-      { min: 0, max: 200000, label: 'Under $200K' },
-      { min: 200000, max: 400000, label: '$200K - $400K' },
-      { min: 400000, max: 600000, label: '$400K - $600K' },
-      { min: 600000, max: null, label: 'Over $600K' }
-    ]
-  };
+  // Mock filters data for demo - TODO: Implement dynamic filters
+  // const filtersData = {
+  //   property_types: ['House', 'Condo', 'Townhouse'],
+  //   price_ranges: [
+  //     { min: 0, max: 200000, label: 'Under $200K' },
+  //     { min: 200000, max: 400000, label: '$200K - $400K' },
+  //     { min: 400000, max: 600000, label: '$400K - $600K' },
+  //     { min: 600000, max: null, label: 'Over $600K' }
+  //   ]
+  // };
 
   const listings = listingsData?.results || [];
   const totalCount = listings.length;

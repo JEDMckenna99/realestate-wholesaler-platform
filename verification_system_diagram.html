@@ -1,0 +1,107 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Drag & Connect Diagram (jsPlumb)</title>
+  <style>
+    :root { --bg:#fafafa; --card:#fff; --line:#ddd; --accent:#4f46e5; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    body { margin:0; height:100vh; display:grid; grid-template-columns: 260px 1fr; }
+    #palette { padding:16px; border-right:1px solid var(--line); background:#fff; }
+    #palette h3 { margin:0 0 10px; font-size:16px; }
+    .item { padding:10px 12px; margin:8px 0; border:1px dashed #bbb; border-radius:10px;
+            background:#fff; cursor:grab; user-select:none; }
+    #canvas { position:relative; background:var(--bg); }
+    .node { position:absolute; min-width:170px; max-width:240px; padding:12px 14px;
+            background:var(--card); border:1px solid var(--line); border-radius:14px;
+            box-shadow:0 4px 16px rgba(0,0,0,.06); cursor:move; }
+    .node .title { font-weight:700; margin-bottom:4px; }
+    .node .sub { font-size:12px; opacity:.7; }
+    /* jsPlumb endpoints/lines */
+    .jtk-endpoint { z-index:5; }
+    .jtk-connector { stroke: var(--accent); stroke-width:2; }
+    .jtk-overlay { font-size:11px; background:#fff; padding:2px 6px; border-radius:6px; }
+  </style>
+</head>
+<body>
+  <aside id="palette">
+    <h3>Palette</h3>
+    <div class="item" draggable="true" data-title="Platform (P)" data-sub="UI • APIs">Platform (P)</div>
+    <div class="item" draggable="true" data-title="Lemma Verification Engine (LVE)" data-sub="Issuance • Policy • Verify">LVE</div>
+    <div class="item" draggable="true" data-title="Paperwork AI" data-sub="Form detect • Clause extract • Evidence">Paperwork AI</div>
+    <div class="item" draggable="true" data-title="NC Closing Attorney" data-sub="Equitable Interest • AOR • Consent">NC Attorney</div>
+    <div class="item" draggable="true" data-title="Attorney Trust / Escrow" data-sub="DD/EMD receipts">Escrow</div>
+    <div class="item" draggable="true" data-title="Revocation / Collision" data-sub="OPRF Bloom • De-dupe">R/C Service</div>
+    <div class="item" draggable="true" data-title="IDV Provider" data-sub="Identity lemma">IDV</div>
+    <div class="item" draggable="true" data-title="POF Provider" data-sub="POF lemma">POF</div>
+    <div class="item" draggable="true" data-title="Verifier SDK (Offline)" data-sub="Offline QR/NFC verify">Verifier SDK</div>
+    <div class="item" draggable="true" data-title="Wholesaler"></div>
+    <div class="item" draggable="true" data-title="Seller"></div>
+    <div class="item" draggable="true" data-title="Investor"></div>
+    <p style="font-size:12px;opacity:.7;margin-top:12px">
+      Tip: drag items onto the canvas, then drag from a right dot to a left dot to connect.
+    </p>
+  </aside>
+
+  <main id="canvas"></main>
+
+  <!-- jsPlumb (open-source, MIT). Using CDN so this runs as a single file. -->
+  <script src="https://unpkg.com/jsplumb@2.15.6/dist/js/jsplumb.min.js"></script>
+  <script>
+    const canvas = document.getElementById('canvas');
+    const paletteItems = document.querySelectorAll('#palette .item');
+
+    // Enable dragging from palette
+    paletteItems.forEach(el => {
+      el.addEventListener('dragstart', e => {
+        e.dataTransfer.setData('text/title', el.dataset.title || el.textContent.trim());
+        e.dataTransfer.setData('text/sub', el.dataset.sub || '');
+      });
+    });
+    canvas.addEventListener('dragover', e => e.preventDefault());
+
+    // jsPlumb instance
+    const jsp = jsPlumb.jsPlumb.newInstance({
+      container: canvas,
+      connector: { type: 'Flowchart', options: { cornerRadius: 6 } },
+      paintStyle: { stroke: '#4f46e5', strokeWidth: 2 },
+      endpointStyle: { fill: '#4f46e5', outlineStroke: '#fff', outlineWidth: 2 },
+      connectionOverlays: [[ 'Arrow', { width:10, length:10, location:1 } ]]
+    });
+
+    let id = 0;
+    function addNode(title, sub, x, y) {
+      const el = document.createElement('div');
+      el.className = 'node';
+      el.id = 'n' + (++id);
+      el.style.left = x + 'px';
+      el.style.top  = y + 'px';
+      el.innerHTML = `<div class="title">${title}</div>` + (sub ? `<div class="sub">${sub}</div>` : '');
+      canvas.appendChild(el);
+
+      jsp.manage(el);
+      jsp.draggable(el, { containment: true });
+
+      // Add left target / right source handles
+      jsp.addEndpoint(el, { anchor:'Left'  }, { isTarget:true,  maxConnections:-1, endpoint:'Dot' });
+      jsp.addEndpoint(el, { anchor:'Right' }, { isSource:true,  maxConnections:-1, endpoint:'Dot' });
+
+      return el.id;
+    }
+
+    canvas.addEventListener('drop', e => {
+      e.preventDefault();
+      const title = e.dataTransfer.getData('text/title') || 'Node';
+      const sub   = e.dataTransfer.getData('text/sub')   || '';
+      const rect = canvas.getBoundingClientRect();
+      addNode(title, sub, e.clientX - rect.left - 90, e.clientY - rect.top - 24);
+    });
+
+    // Starter nodes (you can delete these)
+    const rect = canvas.getBoundingClientRect();
+    addNode('Platform (P)', 'UI • APIs', 140, 120);
+    addNode('Lemma Verification Engine (LVE)', 'Issuance • Policy • Verify', 520, 120);
+  </script>
+</body>
+</html>
+
