@@ -104,28 +104,28 @@ const AdminOverview: React.FC = () => {
   const statsData = [
     {
       name: 'Pending Listings',
-      value: stats.pending_listings || pending.length,
+      value: stats.pending_listings || (Array.isArray(pending) ? pending.length : 0),
       icon: ClockIcon,
       color: 'text-yellow-600',
       bgColor: 'bg-yellow-100',
     },
     {
       name: 'Total Users',
-      value: stats.total_users || users.length,
+      value: stats.total_users || (Array.isArray(users) ? users.length : 0),
       icon: UsersIcon,
       color: 'text-blue-600',
       bgColor: 'bg-blue-100',
     },
     {
       name: 'Wholesalers',
-      value: stats.total_wholesalers || users.filter(u => u.role === 'wholesaler').length,
+      value: stats.total_wholesalers || (Array.isArray(users) ? users.filter(u => u.role === 'wholesaler').length : 0),
       icon: HomeIcon,
       color: 'text-green-600',
       bgColor: 'bg-green-100',
     },
     {
       name: 'Investors',
-      value: stats.total_investors || users.filter(u => u.role === 'investor').length,
+      value: stats.total_investors || (Array.isArray(users) ? users.filter(u => u.role === 'investor').length : 0),
       icon: ChartBarIcon,
       color: 'text-purple-600',
       bgColor: 'bg-purple-100',
@@ -159,7 +159,7 @@ const AdminOverview: React.FC = () => {
             <h3 className="text-lg font-medium text-gray-900">Recent Pending Listings</h3>
           </div>
           <div className="p-6">
-            {pending.length === 0 ? (
+            {!Array.isArray(pending) || pending.length === 0 ? (
               <p className="text-gray-500 text-center py-4">No pending listings</p>
             ) : (
               <div className="space-y-3">
@@ -190,7 +190,7 @@ const AdminOverview: React.FC = () => {
             <h3 className="text-lg font-medium text-gray-900">Recent Users</h3>
           </div>
           <div className="p-6">
-            {users.length === 0 ? (
+            {!Array.isArray(users) || users.length === 0 ? (
               <p className="text-gray-500 text-center py-4">No users yet</p>
             ) : (
               <div className="space-y-3">
