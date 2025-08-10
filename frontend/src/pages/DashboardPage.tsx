@@ -132,6 +132,22 @@ const WholesalerDashboard: React.FC = () => {
     fetchData();
   }, []);
 
+  const handleDeleteListing = async (listingId: number) => {
+    if (!window.confirm('Are you sure you want to delete this listing?')) {
+      return;
+    }
+    
+    try {
+      await listingsAPI.deleteListing(listingId);
+      // Refresh the listings after deletion
+      setListings(listings.filter(listing => listing.id !== listingId));
+      alert('Listing deleted successfully!');
+    } catch (error) {
+      console.error('Error deleting listing:', error);
+      alert('Failed to delete listing. Please try again.');
+    }
+  };
+
   if (isLoading) {
     return <LoadingSpinner size="lg" />;
   }
@@ -197,14 +213,28 @@ const WholesalerDashboard: React.FC = () => {
                       listing.status === 'pending' ? 'bg-yellow-100 text-yellow-800' :
                       'bg-red-100 text-red-800'
                     }`}>
-                      {listing.status}
+                      {listing.status?.charAt(0).toUpperCase() + listing.status?.slice(1) || 'Pending'}
                     </span>
-                    <Link
-                      to={`/listings/${listing.id}`}
-                      className="text-rei-gold hover:text-rei-gold-dark"
-                    >
-                      View
-                    </Link>
+                    <div className="flex space-x-2">
+                      <Link
+                        to={`/listings/${listing.id}/edit`}
+                        className="text-blue-600 hover:text-blue-800 text-sm font-medium"
+                      >
+                        Edit
+                      </Link>
+                      <button
+                        onClick={() => handleDeleteListing(listing.id)}
+                        className="text-red-600 hover:text-red-800 text-sm font-medium"
+                      >
+                        Delete
+                      </button>
+                      <Link
+                        to={`/listings/${listing.id}`}
+                        className="text-rei-gold hover:text-rei-gold-dark text-sm font-medium"
+                      >
+                        View
+                      </Link>
+                    </div>
                   </div>
                 </div>
               ))}
