@@ -150,9 +150,9 @@ const LoginForm: React.FC = () => {
             Demo Credentials
           </h3>
           <div className="text-xs text-rei-text-gray space-y-1">
-            <div><strong>Admin:</strong> admin@rei.com / admin123</div>
-            <div><strong>Investor:</strong> investor@rei.com / investor123</div>
-            <div><strong>Wholesaler:</strong> wholesaler@rei.com / wholesaler123</div>
+            <div><strong>Admin:</strong> admin / admin123</div>
+            <div><strong>Investor:</strong> investor / invest123</div>
+            <div><strong>Wholesaler:</strong> wholesaler / wholesale123</div>
           </div>
         </div>
       </div>
