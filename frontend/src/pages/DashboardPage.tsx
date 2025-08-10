@@ -116,9 +116,17 @@ const WholesalerDashboard: React.FC = () => {
         ]);
         
         console.log('Wholesaler listings response:', listingsResponse.data); // Debug log
-        setListings(listingsResponse.data || []);
+        // Handle both array and paginated response structures
+        const listings = Array.isArray(listingsResponse.data) 
+          ? listingsResponse.data 
+          : listingsResponse.data?.results || listingsResponse.data?.data || [];
+        const interests = Array.isArray(interestsResponse.data) 
+          ? interestsResponse.data 
+          : interestsResponse.data?.results || interestsResponse.data?.data || [];
+          
+        setListings(listings);
         setDashboardStats(statsResponse.data || {});
-        setPropertyInterests(interestsResponse.data || []);
+        setPropertyInterests(interests);
       } catch (error) {
         console.error('Error fetching wholesaler data:', error);
         // Fallback to mock data if API fails

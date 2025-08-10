@@ -91,9 +91,17 @@ const AdminOverview: React.FC = () => {
         analyticsAPI.getDashboardStats()
       ]);
       
-      setPending(pendingResponse.data);
-      setUsers(usersResponse.data);
-      setStats(statsResponse.data);
+      // Handle both array and paginated response structures
+      const pendingListings = Array.isArray(pendingResponse.data) 
+        ? pendingResponse.data 
+        : pendingResponse.data?.results || pendingResponse.data?.data || [];
+      const usersList = Array.isArray(usersResponse.data) 
+        ? usersResponse.data 
+        : usersResponse.data?.results || usersResponse.data?.data || [];
+        
+      setPending(pendingListings);
+      setUsers(usersList);
+      setStats(statsResponse.data || {});
     } catch (error) {
       console.error('Error fetching admin data:', error);
       // Fallback to empty data if API fails
@@ -259,7 +267,11 @@ const PendingListings: React.FC = () => {
       setIsLoading(true);
       const response = await listingsAPI.getPendingListings();
       console.log('Admin pending listings response:', response.data); // Debug log
-      setPending(response.data || []);
+      // Handle both array and paginated response structures
+      const listings = Array.isArray(response.data) 
+        ? response.data 
+        : response.data?.results || response.data?.data || [];
+      setPending(listings);
     } catch (error) {
       console.error('Error fetching pending listings:', error);
       setPending([]);
