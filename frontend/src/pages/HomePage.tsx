@@ -75,11 +75,17 @@ const HomePage: React.FC = () => {
   const fetchUserInterests = async () => {
     try {
       const response = await interestAPI.getInterests();
-      const interests = response.data || [];
+      console.log('[DEBUG] User interests response:', response.data); // Debug log
+      // Handle both array and paginated response structures
+      const interests = Array.isArray(response.data) 
+        ? response.data 
+        : response.data?.results || response.data?.data || [];
       const listingIds = interests.map((interest: any) => interest.listing);
+      console.log('[DEBUG] User interest listing IDs:', listingIds); // Debug log
       setUserInterests(listingIds);
     } catch (err) {
       console.error('Error fetching user interests:', err);
+      setUserInterests([]); // Fallback to empty array
     }
   };
 
