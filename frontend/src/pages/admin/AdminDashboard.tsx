@@ -36,14 +36,17 @@ const AdminOverview: React.FC = () => {
   const [isLoading, setIsLoading] = useState(true);
 
   const handleApproveListing = async (listingId: number, status: string) => {
+    console.log(`Attempting to ${status} listing ${listingId}`); // Debug log
     try {
-      await listingsAPI.approveListing(listingId, status);
+      const response = await listingsAPI.approveListing(listingId, status);
+      console.log(`${status} response:`, response.data); // Debug log
       // Refresh the data after approval/rejection
       fetchData();
       alert(`Listing ${status} successfully!`);
-    } catch (error) {
-      console.error('Error updating listing status:', error);
-      alert('Failed to update listing status. Please try again.');
+    } catch (error: any) {
+      console.error(`Error ${status} listing:`, error);
+      console.error('Error response:', error.response?.data); // Debug log
+      alert(`Failed to ${status} listing. Please try again.`);
     }
   };
 

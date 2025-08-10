@@ -163,7 +163,11 @@ def approve_listing(request, pk):
     
     serializer = ListingApprovalSerializer(listing, data=request.data, partial=True)
     if serializer.is_valid():
-        listing = serializer.save(approved_by=request.user, approved_at=timezone.now())
+        # Only set approved_at if the listing is being approved, not rejected
+        if request.data.get('status') == 'approved':
+            listing = serializer.save(approved_by=request.user, approved_at=timezone.now())
+        else:
+            listing = serializer.save(approved_by=request.user)
         
         # Send notification to wholesaler
         send_listing_approval_notification(listing)
