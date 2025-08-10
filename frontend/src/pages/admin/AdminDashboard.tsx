@@ -168,7 +168,7 @@ const AdminOverview: React.FC = () => {
         {/* Recent Pending Listings */}
         <div className="bg-white rounded-lg shadow">
           <div className="px-6 py-4 border-b border-gray-200">
-            <h3 className="text-lg font-medium text-gray-900">Recent Pending Listings</h3>
+            <h3 className="text-lg font-medium text-gray-900">Pending Listings</h3>
           </div>
           <div className="p-6">
             {!Array.isArray(pending) || pending.length === 0 ? (
@@ -254,42 +254,21 @@ const PendingListings: React.FC = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [isUpdating, setIsUpdating] = useState(false);
 
-  useEffect(() => {
-    const fetchPendingListings = async () => {
-      try {
-        setIsLoading(true);
-        // Mock data for now - replace with actual API call when backend is connected
-        const mockPending = [
-          {
-            id: 1,
-            title: "Investment Duplex",
-            price: 195000,
-            address: "456 Oak Ave",
-            city: "Springfield",
-            state: "IL",
-            zip_code: "62701",
-            bedrooms: 4,
-            bathrooms: 2,
-            square_feet: 1800,
-            property_type: "multi_family",
-            description: "Great investment opportunity in a growing neighborhood. This duplex features updated kitchens and bathrooms in both units.",
-            wholesaler: {
-              first_name: "John",
-              last_name: "Smith",
-              company_name: "Smith Real Estate"
-            }
-          }
-        ];
-        setTimeout(() => {
-          setPending(mockPending);
-          setIsLoading(false);
-        }, 500);
-      } catch (error) {
-        console.error('Error fetching pending listings:', error);
-        setIsLoading(false);
-      }
-    };
+  const fetchPendingListings = async () => {
+    try {
+      setIsLoading(true);
+      const response = await listingsAPI.getPendingListings();
+      console.log('Admin pending listings response:', response.data); // Debug log
+      setPending(response.data || []);
+    } catch (error) {
+      console.error('Error fetching pending listings:', error);
+      setPending([]);
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
+  useEffect(() => {
     fetchPendingListings();
   }, []);
 
@@ -297,12 +276,13 @@ const PendingListings: React.FC = () => {
     if (window.confirm('Are you sure you want to approve this listing?')) {
       try {
         setIsUpdating(true);
-        // Mock approval - replace with actual API call
-        await new Promise(resolve => setTimeout(resolve, 1000));
-        setPending(prev => prev.filter(item => item.id !== id));
+        await listingsAPI.approveListing(id, 'approved');
+        // Refresh the pending listings
+        fetchPendingListings();
         alert('Listing approved successfully!');
       } catch (error) {
-        alert('Failed to approve listing');
+        console.error('Error approving listing:', error);
+        alert('Failed to approve listing. Please try again.');
       } finally {
         setIsUpdating(false);
       }
@@ -313,12 +293,13 @@ const PendingListings: React.FC = () => {
     if (window.confirm('Are you sure you want to reject this listing?')) {
       try {
         setIsUpdating(true);
-        // Mock rejection - replace with actual API call
-        await new Promise(resolve => setTimeout(resolve, 1000));
-        setPending(prev => prev.filter(item => item.id !== id));
+        await listingsAPI.approveListing(id, 'rejected');
+        // Refresh the pending listings
+        fetchPendingListings();
         alert('Listing rejected successfully!');
       } catch (error) {
-        alert('Failed to reject listing');
+        console.error('Error rejecting listing:', error);
+        alert('Failed to reject listing. Please try again.');
       } finally {
         setIsUpdating(false);
       }

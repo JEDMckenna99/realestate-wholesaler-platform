@@ -115,9 +115,10 @@ const WholesalerDashboard: React.FC = () => {
           interestAPI.getInterests()
         ]);
         
-        setListings(listingsResponse.data);
-        setDashboardStats(statsResponse.data);
-        setPropertyInterests(interestsResponse.data);
+        console.log('Wholesaler listings response:', listingsResponse.data); // Debug log
+        setListings(listingsResponse.data || []);
+        setDashboardStats(statsResponse.data || {});
+        setPropertyInterests(interestsResponse.data || []);
       } catch (error) {
         console.error('Error fetching wholesaler data:', error);
         // Fallback to mock data if API fails
@@ -185,7 +186,7 @@ const WholesalerDashboard: React.FC = () => {
       {/* Recent Listings */}
       <div className="bg-white rounded-lg shadow">
         <div className="px-6 py-4 border-b border-gray-200">
-          <h2 className="text-lg font-semibold text-gray-900">Your Recent Listings</h2>
+          <h2 className="text-lg font-semibold text-gray-900">Your Listings</h2>
         </div>
         <div className="p-6">
           {!Array.isArray(listings) || listings.length === 0 ? (
