@@ -70,30 +70,42 @@ const AdminOverview: React.FC = () => {
   const [stats, setStats] = useState<any>({});
   const [isLoading, setIsLoading] = useState(true);
 
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        setIsLoading(true);
-        const [pendingResponse, usersResponse, statsResponse] = await Promise.all([
-          listingsAPI.getPendingListings(),
-          usersAPI.getUsers(),
-          analyticsAPI.getDashboardStats()
-        ]);
-        
-        setPending(pendingResponse.data);
-        setUsers(usersResponse.data);
-        setStats(statsResponse.data);
-      } catch (error) {
-        console.error('Error fetching admin data:', error);
-        // Fallback to empty data if API fails
-        setPending([]);
-        setUsers([]);
-        setStats({});
-      } finally {
-        setIsLoading(false);
-      }
-    };
+  const handleApproveListing = async (listingId: number, status: string) => {
+    try {
+      await listingsAPI.approveListing(listingId, status);
+      // Refresh the data after approval/rejection
+      fetchData();
+      alert(`Listing ${status} successfully!`);
+    } catch (error) {
+      console.error('Error updating listing status:', error);
+      alert('Failed to update listing status. Please try again.');
+    }
+  };
 
+  const fetchData = async () => {
+    try {
+      setIsLoading(true);
+      const [pendingResponse, usersResponse, statsResponse] = await Promise.all([
+        listingsAPI.getPendingListings(),
+        usersAPI.getUsers(),
+        analyticsAPI.getDashboardStats()
+      ]);
+      
+      setPending(pendingResponse.data);
+      setUsers(usersResponse.data);
+      setStats(statsResponse.data);
+    } catch (error) {
+      console.error('Error fetching admin data:', error);
+      // Fallback to empty data if API fails
+      setPending([]);
+      setUsers([]);
+      setStats({});
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  useEffect(() => {
     fetchData();
   }, []);
 
@@ -171,12 +183,26 @@ const AdminOverview: React.FC = () => {
                         ${listing.price?.toLocaleString()} • {listing.city}, {listing.state}
                       </p>
                     </div>
-                    <Link
-                      to={`/listings/${listing.id}`}
-                      className="text-rei-gold hover:text-rei-gold-dark text-sm font-medium"
-                    >
-                      Review
-                    </Link>
+                    <div className="flex space-x-2">
+                      <button
+                        onClick={() => handleApproveListing(listing.id, 'approved')}
+                        className="bg-green-500 hover:bg-green-600 text-white px-3 py-1 rounded text-sm"
+                      >
+                        Approve
+                      </button>
+                      <button
+                        onClick={() => handleApproveListing(listing.id, 'rejected')}
+                        className="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded text-sm"
+                      >
+                        Reject
+                      </button>
+                      <Link
+                        to={`/listings/${listing.id}`}
+                        className="text-rei-gold hover:text-rei-gold-dark text-sm font-medium"
+                      >
+                        View
+                      </Link>
+                    </div>
                   </div>
                 ))}
               </div>
