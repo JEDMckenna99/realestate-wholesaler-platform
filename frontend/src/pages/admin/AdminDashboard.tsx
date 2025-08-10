@@ -12,14 +12,6 @@ import {
 } from '@heroicons/react/24/outline';
 
 const AdminDashboard: React.FC = () => {
-  const location = useLocation();
-
-  const navigation = [
-    { name: 'Overview', href: '/admin', icon: ChartBarIcon },
-    { name: 'Pending Listings', href: '/admin/listings', icon: ClockIcon },
-    { name: 'Users', href: '/admin/users', icon: UsersIcon },
-  ];
-
   return (
     <div className="min-h-screen bg-gray-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -29,35 +21,8 @@ const AdminDashboard: React.FC = () => {
           <p className="text-gray-600 mt-2">Manage platform operations and approve content</p>
         </div>
 
-        {/* Navigation */}
-        <div className="mb-8">
-          <nav className="flex space-x-8">
-            {navigation.map((item) => {
-              const isActive = location.pathname === item.href;
-              return (
-                <Link
-                  key={item.name}
-                  to={item.href}
-                  className={`flex items-center px-3 py-2 text-sm font-medium rounded-md ${
-                    isActive
-                      ? 'bg-rei-gold text-white'
-                      : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'
-                  }`}
-                >
-                  <item.icon className="w-5 h-5 mr-2" />
-                  {item.name}
-                </Link>
-              );
-            })}
-          </nav>
-        </div>
-
-        {/* Content */}
-        <Routes>
-          <Route path="/" element={<AdminOverview />} />
-          <Route path="/listings" element={<PendingListings />} />
-          <Route path="/users" element={<UserManagement />} />
-        </Routes>
+        {/* Single consolidated admin interface */}
+        <AdminOverview />
       </div>
     </div>
   );
@@ -90,6 +55,10 @@ const AdminOverview: React.FC = () => {
         usersAPI.getUsers(),
         analyticsAPI.getDashboardStats()
       ]);
+      
+      console.log('Admin Overview - Pending listings response:', pendingResponse.data); // Debug log
+      console.log('Admin Overview - Users response:', usersResponse.data); // Debug log
+      console.log('Admin Overview - Stats response:', statsResponse.data); // Debug log
       
       // Handle both array and paginated response structures
       const pendingListings = Array.isArray(pendingResponse.data) 
@@ -171,52 +140,102 @@ const AdminOverview: React.FC = () => {
         ))}
       </div>
 
-      {/* Recent Activity */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        {/* Recent Pending Listings */}
-        <div className="bg-white rounded-lg shadow">
-          <div className="px-6 py-4 border-b border-gray-200">
-            <h3 className="text-lg font-medium text-gray-900">Pending Listings</h3>
-          </div>
-          <div className="p-6">
-            {!Array.isArray(pending) || pending.length === 0 ? (
-              <p className="text-gray-500 text-center py-4">No pending listings</p>
-            ) : (
-              <div className="space-y-3">
-                {pending.slice(0, 5).map((listing) => (
-                  <div key={listing.id} className="flex items-center justify-between p-3 bg-gray-50 rounded">
-                    <div>
-                      <h4 className="font-medium text-gray-900">{listing.title}</h4>
-                      <p className="text-sm text-gray-600">
-                        ${listing.price?.toLocaleString()} • {listing.city}, {listing.state}
-                      </p>
+              {/* Pending Listings - Full Width */}
+        <div className="mb-8">
+          <div className="bg-white rounded-lg shadow">
+            <div className="px-6 py-4 border-b border-gray-200">
+              <h3 className="text-lg font-medium text-gray-900">Pending Listings ({pending.length})</h3>
+            </div>
+            <div className="p-6">
+              {!Array.isArray(pending) || pending.length === 0 ? (
+                <div className="text-center py-8">
+                  <CheckCircleIcon className="mx-auto h-12 w-12 text-gray-400 mb-4" />
+                  <h3 className="text-lg font-medium text-gray-900 mb-2">All caught up!</h3>
+                  <p className="text-gray-600">No listings pending approval.</p>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  {pending.map((listing) => (
+                    <div key={listing.id} className="border rounded-lg p-4">
+                      <div className="flex justify-between items-start mb-4">
+                        <div className="flex-1">
+                          <h4 className="text-lg font-semibold text-gray-900">{listing.title}</h4>
+                          <p className="text-2xl font-bold text-rei-gold">
+                            ${listing.price?.toLocaleString()}
+                          </p>
+                          <p className="text-gray-600">
+                            {listing.address}, {listing.city}, {listing.state} {listing.zip_code}
+                          </p>
+                          <p className="text-sm text-gray-500 mt-2">
+                            Listed by: {listing.wholesaler?.first_name} {listing.wholesaler?.last_name}
+                            {listing.wholesaler?.company_name && ` (${listing.wholesaler.company_name})`}
+                          </p>
+                        </div>
+                        <div className="flex space-x-2 ml-4">
+                          <button
+                            onClick={() => handleApproveListing(listing.id, 'approved')}
+                            className="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded text-sm font-medium"
+                          >
+                            Approve
+                          </button>
+                          <button
+                            onClick={() => handleApproveListing(listing.id, 'rejected')}
+                            className="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded text-sm font-medium"
+                          >
+                            Reject
+                          </button>
+                          <Link
+                            to={`/listings/${listing.id}`}
+                            className="bg-rei-gold hover:bg-rei-gold-dark text-white px-4 py-2 rounded text-sm font-medium"
+                          >
+                            View Details
+                          </Link>
+                        </div>
+                      </div>
+                      
+                      {/* Property Details */}
+                      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4 text-sm">
+                        {listing.bedrooms && (
+                          <div>
+                            <span className="text-gray-500">Bedrooms:</span>
+                            <span className="ml-1 font-medium">{listing.bedrooms}</span>
+                          </div>
+                        )}
+                        {listing.bathrooms && (
+                          <div>
+                            <span className="text-gray-500">Bathrooms:</span>
+                            <span className="ml-1 font-medium">{listing.bathrooms}</span>
+                          </div>
+                        )}
+                        {listing.square_feet && (
+                          <div>
+                            <span className="text-gray-500">Sq Ft:</span>
+                            <span className="ml-1 font-medium">{listing.square_feet.toLocaleString()}</span>
+                          </div>
+                        )}
+                        <div>
+                          <span className="text-gray-500">Type:</span>
+                          <span className="ml-1 font-medium capitalize">{listing.property_type?.replace('_', ' ')}</span>
+                        </div>
+                      </div>
+                      
+                      {/* Description */}
+                      {listing.description && (
+                        <div className="text-sm text-gray-700">
+                          <p className="line-clamp-2">{listing.description}</p>
+                        </div>
+                      )}
                     </div>
-                    <div className="flex space-x-2">
-                      <button
-                        onClick={() => handleApproveListing(listing.id, 'approved')}
-                        className="bg-green-500 hover:bg-green-600 text-white px-3 py-1 rounded text-sm"
-                      >
-                        Approve
-                      </button>
-                      <button
-                        onClick={() => handleApproveListing(listing.id, 'rejected')}
-                        className="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded text-sm"
-                      >
-                        Reject
-                      </button>
-                      <Link
-                        to={`/listings/${listing.id}`}
-                        className="text-rei-gold hover:text-rei-gold-dark text-sm font-medium"
-                      >
-                        View
-                      </Link>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
         </div>
+
+        {/* Recent Activity */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          {/* Recent Users */}
 
         {/* Recent Users */}
         <div className="bg-white rounded-lg shadow">
