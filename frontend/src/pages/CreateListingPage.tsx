@@ -1,13 +1,43 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useMutation } from 'react-query';
 import { listingsAPI } from '../services/api';
 import LoadingSpinner from '../components/common/LoadingSpinner';
-import { HomeIcon, PhotoIcon } from '@heroicons/react/24/outline';
+import Button from '../components/common/Button';
+import Input from '../components/common/Input';
+import Select from '../components/common/Select';
+import { HomeIcon } from '@heroicons/react/24/outline';
 
-const CreateListingPage = () => {
+interface FormData {
+  title: string;
+  description: string;
+  price: string;
+  property_type: string;
+  address: string;
+  city: string;
+  state: string;
+  zip_code: string;
+  area_code: string;
+  bedrooms: string;
+  bathrooms: string;
+  square_feet: string;
+  lot_size: string;
+  year_built: string;
+  garage_spaces: string;
+  has_pool: boolean;
+  has_basement: boolean;
+  is_furnished: boolean;
+  estimated_repair_cost: string;
+  arv: string;
+  keywords: string;
+}
+
+interface Errors {
+  [key: string]: string | string[];
+}
+
+const CreateListingPage: React.FC = () => {
   const navigate = useNavigate();
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<FormData>({
     title: '',
     description: '',
     price: '',
@@ -31,23 +61,27 @@ const CreateListingPage = () => {
     keywords: '',
   });
 
-  const [errors, setErrors] = useState({});
+  const [errors, setErrors] = useState<Errors>({});
+  const [isLoading, setIsLoading] = useState(false);
 
-  const createListingMutation = useMutation(
-    (data) => listingsAPI.createListing(data),
-    {
-      onSuccess: (response) => {
-        navigate('/dashboard');
-        alert('Listing created successfully! It will be reviewed by an admin before going live.');
-      },
-      onError: (error) => {
-        setErrors(error.response?.data || {});
-      }
+  const createListing = async (data: FormData) => {
+    try {
+      setIsLoading(true);
+      await listingsAPI.createListing(data);
+      navigate('/dashboard');
+      alert('Listing created successfully! It will be reviewed by an admin before going live.');
+    } catch (error: any) {
+      console.error('Error creating listing:', error);
+      setErrors(error.response?.data || { general: 'Failed to create listing. Please try again.' });
+    } finally {
+      setIsLoading(false);
     }
-  );
+  };
 
-  const handleChange = (e) => {
-    const { name, value, type, checked } = e.target;
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+    const { name, value, type } = e.target;
+    const checked = (e.target as HTMLInputElement).checked;
+    
     setFormData(prev => ({
       ...prev,
       [name]: type === 'checkbox' ? checked : value
@@ -62,12 +96,12 @@ const CreateListingPage = () => {
     }
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     
     // Basic validation
-    const requiredFields = ['title', 'description', 'price', 'address', 'city', 'state', 'zip_code'];
-    const newErrors = {};
+    const requiredFields: (keyof FormData)[] = ['title', 'description', 'price', 'address', 'city', 'state', 'zip_code'];
+    const newErrors: Errors = {};
     
     requiredFields.forEach(field => {
       if (!formData[field]) {
@@ -80,15 +114,15 @@ const CreateListingPage = () => {
       return;
     }
 
-    createListingMutation.mutate(formData);
+    createListing(formData);
   };
 
-  const getFieldError = (fieldName) => {
+  const getFieldError = (fieldName: string): string => {
     const error = errors[fieldName];
     if (Array.isArray(error)) {
       return error[0];
     }
-    return error;
+    return error || '';
   };
 
   const propertyTypes = [
@@ -108,10 +142,10 @@ const CreateListingPage = () => {
           {/* Header */}
           <div className="px-6 py-4 border-b border-gray-200">
             <div className="flex items-center">
-              <HomeIcon className="w-8 h-8 text-zillow-blue mr-3" />
+              <HomeIcon className="w-8 h-8 text-rei-gold mr-3" />
               <div>
-                <h1 className="text-2xl font-bold text-gray-900">Create New Listing</h1>
-                <p className="text-gray-600">Add a new property to your portfolio</p>
+                <h1 className="text-2xl font-bold text-rei-black">Create New Listing</h1>
+                <p className="text-rei-text-gray">Add a new property to your portfolio</p>
               </div>
             </div>
           </div>
@@ -124,12 +158,11 @@ const CreateListingPage = () => {
               <div className="space-y-4">
                 <div>
                   <label className="form-label">Property Title *</label>
-                  <input
+                  <Input
                     type="text"
                     name="title"
                     value={formData.title}
                     onChange={handleChange}
-                    className="form-input"
                     placeholder="e.g., Beautiful 3BR Home in Downtown"
                     required
                   />
@@ -176,19 +209,13 @@ const CreateListingPage = () => {
 
                   <div>
                     <label className="form-label">Property Type *</label>
-                    <select
+                    <Select
                       name="property_type"
                       value={formData.property_type}
                       onChange={handleChange}
-                      className="form-input"
+                      options={propertyTypes}
                       required
-                    >
-                      {propertyTypes.map(type => (
-                        <option key={type.value} value={type.value}>
-                          {type.label}
-                        </option>
-                      ))}
-                    </select>
+                    />
                   </div>
                 </div>
               </div>
@@ -455,24 +482,24 @@ const CreateListingPage = () => {
 
             {/* Submit */}
             <div className="flex justify-end space-x-3 pt-6 border-t">
-              <button
+              <Button
                 type="button"
                 onClick={() => navigate('/dashboard')}
-                className="btn-secondary"
+                variant="secondary"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 type="submit"
-                disabled={createListingMutation.isLoading}
-                className="btn-primary"
+                disabled={isLoading}
+                variant="primary"
               >
-                {createListingMutation.isLoading ? (
-                  <LoadingSpinner size="small" color="white" />
+                {isLoading ? (
+                  <LoadingSpinner size="sm" />
                 ) : (
                   'Create Listing'
                 )}
-              </button>
+              </Button>
             </div>
           </form>
         </div>
