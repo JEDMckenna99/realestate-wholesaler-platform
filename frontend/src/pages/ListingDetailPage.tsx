@@ -6,15 +6,13 @@ import { useAuth } from '../contexts/AuthContext';
 import LoadingSpinner from '../components/common/LoadingSpinner';
 import { 
   MapPinIcon, 
-  HomeIcon, 
-  CurrencyDollarIcon,
   CalendarIcon,
   UserIcon,
   HeartIcon
 } from '@heroicons/react/24/outline';
 
 // Utility functions
-const formatPrice = (price) => {
+const formatPrice = (price: number): string => {
   return new Intl.NumberFormat('en-US', {
     style: 'currency',
     currency: 'USD',
@@ -23,7 +21,7 @@ const formatPrice = (price) => {
   }).format(price);
 };
 
-const formatDate = (dateString) => {
+const formatDate = (dateString: string): string => {
   return new Date(dateString).toLocaleDateString('en-US', {
     year: 'numeric',
     month: 'long',
@@ -31,12 +29,18 @@ const formatDate = (dateString) => {
   });
 };
 
-const ListingDetailPage = () => {
-  const { id } = useParams();
+interface InterestForm {
+  message: string;
+  phone_number: string;
+  preferred_contact_method: 'email' | 'phone' | 'both';
+}
+
+const ListingDetailPage: React.FC = () => {
+  const { id } = useParams<{ id: string }>();
   const { user, isAuthenticated, isInvestor } = useAuth();
   const queryClient = useQueryClient();
   const [showInterestForm, setShowInterestForm] = useState(false);
-  const [interestForm, setInterestForm] = useState({
+  const [interestForm, setInterestForm] = useState<InterestForm>({
     message: '',
     phone_number: '',
     preferred_contact_method: 'email'
@@ -45,12 +49,12 @@ const ListingDetailPage = () => {
   // Fetch listing details
   const { data: listingData, isLoading, error } = useQuery(
     ['listing', id],
-    () => listingsAPI.getListing(id)
+    () => listingsAPI.getListing(id!)
   );
 
   // Express interest mutation
   const interestMutation = useMutation(
-    (data) => interestAPI.createInterest(data),
+    (data: any) => interestAPI.createInterest(data),
     {
       onSuccess: () => {
         queryClient.invalidateQueries(['listing', id]);
@@ -62,7 +66,7 @@ const ListingDetailPage = () => {
         });
         alert('Interest submitted successfully! The wholesaler will contact you soon.');
       },
-      onError: (error) => {
+      onError: (error: any) => {
         alert(error.response?.data?.detail || 'Failed to submit interest');
       }
     }
@@ -70,7 +74,7 @@ const ListingDetailPage = () => {
 
   const listing = listingData?.data;
 
-  const handleInterestSubmit = (e) => {
+  const handleInterestSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     interestMutation.mutate({
       listing: listing.id,
@@ -81,7 +85,7 @@ const ListingDetailPage = () => {
   if (isLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <LoadingSpinner size="large" />
+        <LoadingSpinner size="lg" />
       </div>
     );
   }
@@ -126,7 +130,7 @@ const ListingDetailPage = () => {
                   alt={listing.title}
                   className="w-full h-96 object-cover"
                   onError={(e) => {
-                    e.target.src = '/placeholder-house.jpg';
+                    (e.target as HTMLImageElement).src = '/placeholder-house.jpg';
                   }}
                 />
               </div>
@@ -135,7 +139,7 @@ const ListingDetailPage = () => {
               {listing.images && listing.images.length > 1 && (
                 <div className="p-4">
                   <div className="grid grid-cols-4 gap-2">
-                    {listing.images.slice(1, 5).map((image, index) => (
+                    {listing.images.slice(1, 5).map((image: any, index: number) => (
                       <img
                         key={index}
                         src={image.image}
@@ -300,7 +304,7 @@ const ListingDetailPage = () => {
                         <label className="form-label">Preferred Contact Method</label>
                         <select
                           value={interestForm.preferred_contact_method}
-                          onChange={(e) => setInterestForm({...interestForm, preferred_contact_method: e.target.value})}
+                          onChange={(e) => setInterestForm({...interestForm, preferred_contact_method: e.target.value as 'email' | 'phone' | 'both'})}
                           className="form-input"
                         >
                           <option value="email">Email</option>
@@ -316,7 +320,7 @@ const ListingDetailPage = () => {
                           className="flex-1 btn-primary"
                         >
                           {interestMutation.isLoading ? (
-                            <LoadingSpinner size="small" color="white" />
+                            <LoadingSpinner size="sm" color="white" />
                           ) : (
                             'Submit Interest'
                           )}
