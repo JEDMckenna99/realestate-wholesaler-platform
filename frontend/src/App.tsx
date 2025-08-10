@@ -9,6 +9,10 @@ import LoginPage from './pages/auth/LoginPage';
 import RegisterPage from './pages/auth/RegisterPage';
 import DashboardPage from './pages/DashboardPage';
 import AdminDashboard from './pages/admin/AdminDashboard';
+import CreateListingPage from './pages/CreateListingPage';
+import EditListingPage from './pages/EditListingPage';
+import ListingDetailPage from './pages/ListingDetailPage';
+import ProfilePage from './pages/ProfilePage';
 import ProtectedRoute from './components/auth/ProtectedRoute';
 
 const App: React.FC = () => {
@@ -24,11 +28,31 @@ const App: React.FC = () => {
               <Route path="/" element={<HomePage />} />
               <Route path="/login" element={<LoginPage />} />
               <Route path="/register" element={<RegisterPage />} />
+              <Route path="/listings/:id" element={<ListingDetailPage />} />
               
               {/* Protected routes */}
               <Route path="/dashboard" element={
                 <ProtectedRoute>
                   <DashboardPage />
+                </ProtectedRoute>
+              } />
+              
+              <Route path="/profile" element={
+                <ProtectedRoute>
+                  <ProfilePage />
+                </ProtectedRoute>
+              } />
+              
+              {/* Wholesaler routes */}
+              <Route path="/create-listing" element={
+                <ProtectedRoute requiredRole="wholesaler">
+                  <CreateListingPage />
+                </ProtectedRoute>
+              } />
+              
+              <Route path="/listings/:id/edit" element={
+                <ProtectedRoute requiredRole="wholesaler">
+                  <EditListingPage />
                 </ProtectedRoute>
               } />
               

@@ -1,16 +1,21 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import LoadingSpinner from '../components/common/LoadingSpinner';
 import Button from '../components/common/Button';
 import Input from '../components/common/Input';
 import Select from '../components/common/Select';
 import { BRAND, IMAGE_CONFIG, PROPERTY_TYPES } from '../utils/constants';
+import { useAuth } from '../contexts/AuthContext';
+import { listingsAPI, interestAPI } from '../services/api';
+import InterestModal from '../components/listings/InterestModal';
 import { 
   MagnifyingGlassIcon, 
   MapPinIcon, 
   HomeIcon,
-  AdjustmentsHorizontalIcon
+  AdjustmentsHorizontalIcon,
+  HeartIcon
 } from '@heroicons/react/24/outline';
+import { HeartIcon as HeartSolidIcon } from '@heroicons/react/24/solid';
 
 // Utility function to format price
 const formatPrice = (price: number) => {
@@ -23,6 +28,7 @@ const formatPrice = (price: number) => {
 };
 
 const HomePage: React.FC = () => {
+  const { user } = useAuth();
   const [searchParams, setSearchParams] = useState({
     keyword: '',
     area_code: '',
@@ -34,70 +40,63 @@ const HomePage: React.FC = () => {
   });
 
   const [showFilters, setShowFilters] = useState(false);
+  const [listings, setListings] = useState<any[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [userInterests, setUserInterests] = useState<number[]>([]);
+  const [selectedListing, setSelectedListing] = useState<any>(null);
+  const [showInterestModal, setShowInterestModal] = useState(false);
 
-  // Mock data for demo - replace with real API calls later
-  const isLoading = false;
-  const error = null;
-  const mockListings = [
-    {
-      id: 1,
-      title: "Beautiful Family Home",
-      price: 450000,
-      address: "123 Main St, Springfield, IL 62701",
-      bedrooms: 4,
-      bathrooms: 3,
-      square_footage: 2500,
-      images: [{ image: "/placeholder-house.svg" }],
-      status: "approved"
-    },
-    {
-      id: 2,
-      title: "Modern Downtown Condo",
-      price: 325000,
-      address: "456 Oak Ave, Chicago, IL 60601",
-      bedrooms: 2,
-      bathrooms: 2,
-      square_footage: 1200,
-      images: [{ image: "/placeholder-house.svg" }],
-      status: "approved"
-    },
-    {
-      id: 3,
-      title: "Charming Suburban House",
-      price: 380000,
-      address: "789 Pine Rd, Naperville, IL 60540",
-      bedrooms: 3,
-      bathrooms: 2,
-      square_footage: 1800,
-      images: [{ image: "/placeholder-house.svg" }],
-      status: "approved"
-    },
-    {
-      id: 4,
-      title: "Investment Duplex",
-      price: 520000,
-      address: "321 Elm St, Peoria, IL 61601",
-      bedrooms: 6,
-      bathrooms: 4,
-      square_footage: 3200,
-      images: [{ image: "/placeholder-house.svg" }],
-      status: "approved"
+  // Fetch listings on component mount and when search params change
+  useEffect(() => {
+    fetchListings();
+    if (user && user.role === 'investor') {
+      fetchUserInterests();
     }
-  ];
-  const listingsData = { results: mockListings };
+  }, [searchParams, user]);
 
-  // Mock filters data for demo - TODO: Implement dynamic filters
-  // const filtersData = {
-  //   property_types: ['House', 'Condo', 'Townhouse'],
-  //   price_ranges: [
-  //     { min: 0, max: 200000, label: 'Under $200K' },
-  //     { min: 200000, max: 400000, label: '$200K - $400K' },
-  //     { min: 400000, max: 600000, label: '$400K - $600K' },
-  //     { min: 600000, max: null, label: 'Over $600K' }
-  //   ]
-  // };
+  const fetchListings = async () => {
+    try {
+      setIsLoading(true);
+      const response = await listingsAPI.getListings(searchParams);
+      setListings(response.data || []);
+      setError(null);
+    } catch (err) {
+      console.error('Error fetching listings:', err);
+      setError('Failed to load properties');
+      setListings([]);
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
-  const listings = listingsData?.results || [];
+  const fetchUserInterests = async () => {
+    try {
+      const response = await interestAPI.getInterests();
+      const interests = response.data || [];
+      const listingIds = interests.map((interest: any) => interest.listing);
+      setUserInterests(listingIds);
+    } catch (err) {
+      console.error('Error fetching user interests:', err);
+    }
+  };
+
+  const handleInterestClick = (listing: any) => {
+    if (!user) {
+      // Redirect to login if not authenticated
+      window.location.href = '/login';
+      return;
+    }
+    
+    if (user.role !== 'investor') {
+      alert('Only investors can express interest in properties.');
+      return;
+    }
+
+    setSelectedListing(listing);
+    setShowInterestModal(true);
+  };
+
   const totalCount = listings.length;
 
   const handleSearch = (e: React.FormEvent) => {
@@ -310,7 +309,13 @@ const HomePage: React.FC = () => {
           <>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
               {listings.map((listing) => (
-                <PropertyCard key={listing.id} listing={listing} />
+                <PropertyCard 
+                  key={listing.id} 
+                  listing={listing} 
+                  user={user}
+                  hasInterest={userInterests.includes(listing.id)}
+                  onInterestClick={() => handleInterestClick(listing)}
+                />
               ))}
             </div>
             <div className="text-center mt-8 text-rei-text-gray">
@@ -319,51 +324,104 @@ const HomePage: React.FC = () => {
           </>
         )}
       </section>
+
+      {/* Interest Modal */}
+      {showInterestModal && selectedListing && (
+        <InterestModal
+          isOpen={showInterestModal}
+          listing={selectedListing}
+          onClose={() => {
+            setShowInterestModal(false);
+            setSelectedListing(null);
+          }}
+          onSuccess={() => {
+            // Update user interests
+            setUserInterests([...userInterests, selectedListing.id]);
+            setShowInterestModal(false);
+            setSelectedListing(null);
+            alert('Interest submitted successfully! The wholesaler will be notified.');
+          }}
+        />
+      )}
     </div>
   );
 };
 
 // Property Card Component
-const PropertyCard: React.FC<{ listing: any }> = ({ listing }) => {
+interface PropertyCardProps {
+  listing: any;
+  user: any;
+  hasInterest: boolean;
+  onInterestClick: () => void;
+}
+
+const PropertyCard: React.FC<PropertyCardProps> = ({ listing, user, hasInterest, onInterestClick }) => {
   const imageUrl = listing.images?.[0]?.image || IMAGE_CONFIG.PLACEHOLDER;
 
-  return (
-    <Link to={`/listings/${listing.id}`} className="block property-card">
-      <div className="card overflow-hidden">
-        {/* Image */}
-        <div className="aspect-w-16 aspect-h-12 bg-gray-200">
-          <img
-            src={imageUrl}
-            alt={listing.title}
-            className="w-full h-48 object-cover"
-            onError={(e) => {
-              (e.target as HTMLImageElement).src = IMAGE_CONFIG.PLACEHOLDER;
-            }}
-          />
-        </div>
+  const handleInterestClick = (e: React.MouseEvent) => {
+    e.preventDefault(); // Prevent navigation
+    e.stopPropagation();
+    onInterestClick();
+  };
 
-        {/* Content */}
-        <div className="p-4">
-          <div className="property-card-price mb-2">
-            {formatPrice(listing.price)}
+  return (
+    <div className="property-card relative">
+      <Link to={`/listings/${listing.id}`} className="block">
+        <div className="card overflow-hidden">
+          {/* Image */}
+          <div className="aspect-w-16 aspect-h-12 bg-gray-200 relative">
+            <img
+              src={imageUrl}
+              alt={listing.title}
+              className="w-full h-48 object-cover"
+              onError={(e) => {
+                (e.target as HTMLImageElement).src = IMAGE_CONFIG.PLACEHOLDER;
+              }}
+            />
+            
+            {/* Interest Button - Only show for investors */}
+            {user && user.role === 'investor' && (
+              <button
+                onClick={handleInterestClick}
+                className={`absolute top-3 right-3 p-2 rounded-full shadow-lg transition-all duration-200 ${
+                  hasInterest
+                    ? 'bg-red-500 text-white hover:bg-red-600'
+                    : 'bg-white text-gray-600 hover:bg-red-50 hover:text-red-500'
+                }`}
+                title={hasInterest ? 'Interest already expressed' : 'Express interest'}
+              >
+                {hasInterest ? (
+                  <HeartSolidIcon className="w-5 h-5" />
+                ) : (
+                  <HeartIcon className="w-5 h-5" />
+                )}
+              </button>
+            )}
           </div>
-          <h3 className="text-lg font-semibold text-rei-black mb-1 truncate">
-            {listing.title}
-          </h3>
-          <p className="text-sm text-rei-text-gray mb-3 truncate">
-            {listing.address}
-          </p>
-          <div className="flex items-center text-rei-text-gray text-sm">
-            <HomeIcon className="w-4 h-4 mr-1 text-rei-gold" />
-            <span>{listing.bedrooms} Beds</span>
-            <span className="mx-2">•</span>
-            <span>{listing.bathrooms} Baths</span>
-            <span className="mx-2">•</span>
-            <span>{listing.square_footage} sqft</span>
+
+          {/* Content */}
+          <div className="p-4">
+            <div className="property-card-price mb-2">
+              {formatPrice(listing.price)}
+            </div>
+            <h3 className="text-lg font-semibold text-rei-black mb-1 truncate">
+              {listing.title}
+            </h3>
+            <p className="text-sm text-rei-text-gray mb-3 truncate">
+              {listing.address}
+            </p>
+            <div className="flex items-center text-rei-text-gray text-sm">
+              <HomeIcon className="w-4 h-4 mr-1 text-rei-gold" />
+              <span>{listing.bedrooms} Beds</span>
+              <span className="mx-2">•</span>
+              <span>{listing.bathrooms} Baths</span>
+              <span className="mx-2">•</span>
+              <span>{listing.square_footage} sqft</span>
+            </div>
           </div>
         </div>
-      </div>
-    </Link>
+      </Link>
+    </div>
   );
 };
 
