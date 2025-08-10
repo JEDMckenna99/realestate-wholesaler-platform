@@ -105,7 +105,7 @@ class ListingCreateView(generics.CreateAPIView):
         # Only wholesalers can create listings
         if not self.request.user.is_wholesaler:
             raise permissions.PermissionDenied("Only wholesalers can create listings")
-        serializer.save()
+        serializer.save(wholesaler=self.request.user)
 
 class ListingUpdateView(generics.UpdateAPIView):
     serializer_class = ListingCreateUpdateSerializer
