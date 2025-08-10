@@ -101,8 +101,8 @@ const DashboardPage: React.FC = () => {
 // Wholesaler Dashboard Component
 const WholesalerDashboard: React.FC = () => {
   const [listings, setListings] = useState<any[]>([]);
-  const [stats, setStats] = useState<any>({});
-  const [interests, setInterests] = useState<any[]>([]);
+  const [dashboardStats, setDashboardStats] = useState<any>({});
+  const [propertyInterests, setPropertyInterests] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
@@ -116,14 +116,14 @@ const WholesalerDashboard: React.FC = () => {
         ]);
         
         setListings(listingsResponse.data);
-        setStats(statsResponse.data);
-        setInterests(interestsResponse.data);
+        setDashboardStats(statsResponse.data);
+        setPropertyInterests(interestsResponse.data);
       } catch (error) {
         console.error('Error fetching wholesaler data:', error);
         // Fallback to mock data if API fails
         setListings([]);
-        setStats({});
-        setInterests([]);
+        setDashboardStats({});
+        setPropertyInterests([]);
       } finally {
         setIsLoading(false);
       }
@@ -141,24 +141,26 @@ const WholesalerDashboard: React.FC = () => {
       {/* Stats */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
         <div className="bg-white p-6 rounded-lg shadow">
-          <div className="text-2xl font-bold text-gray-900">{listings.length}</div>
+          <div className="text-2xl font-bold text-gray-900">
+            {dashboardStats.total_listings || listings.length}
+          </div>
           <div className="text-gray-600">Total Listings</div>
         </div>
         <div className="bg-white p-6 rounded-lg shadow">
           <div className="text-2xl font-bold text-green-600">
-            {listings.filter(l => l.status === 'approved').length}
+            {dashboardStats.approved_listings || (Array.isArray(listings) ? listings.filter(l => l.status === 'approved').length : 0)}
           </div>
           <div className="text-gray-600">Approved</div>
         </div>
         <div className="bg-white p-6 rounded-lg shadow">
           <div className="text-2xl font-bold text-yellow-600">
-            {listings.filter(l => l.status === 'pending').length}
+            {dashboardStats.pending_listings || (Array.isArray(listings) ? listings.filter(l => l.status === 'pending').length : 0)}
           </div>
           <div className="text-gray-600">Pending</div>
         </div>
         <div className="bg-white p-6 rounded-lg shadow">
           <div className="text-2xl font-bold text-red-600">
-            {listings.filter(l => l.status === 'rejected').length}
+            {dashboardStats.rejected_listings || (Array.isArray(listings) ? listings.filter(l => l.status === 'rejected').length : 0)}
           </div>
           <div className="text-gray-600">Rejected</div>
         </div>
@@ -170,7 +172,7 @@ const WholesalerDashboard: React.FC = () => {
           <h2 className="text-lg font-semibold text-gray-900">Your Recent Listings</h2>
         </div>
         <div className="p-6">
-          {listings.length === 0 ? (
+          {!Array.isArray(listings) || listings.length === 0 ? (
             <div className="text-center py-8">
               <HomeIcon className="mx-auto h-12 w-12 text-gray-400 mb-4" />
               <h3 className="text-lg font-medium text-gray-900 mb-2">No listings yet</h3>
@@ -217,8 +219,8 @@ const WholesalerDashboard: React.FC = () => {
 // Investor Dashboard Component
 const InvestorDashboard: React.FC = () => {
   const [myInterests, setMyInterests] = useState<any[]>([]);
-  const [stats, setStats] = useState<any>({});
-  const [deals, setDeals] = useState<any[]>([]);
+  const [investorStats, setInvestorStats] = useState<any>({});
+  const [myDeals, setMyDeals] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
@@ -232,14 +234,14 @@ const InvestorDashboard: React.FC = () => {
         ]);
         
         setMyInterests(interestsResponse.data);
-        setStats(statsResponse.data);
-        setDeals(dealsResponse.data);
+        setInvestorStats(statsResponse.data);
+        setMyDeals(dealsResponse.data);
       } catch (error) {
         console.error('Error fetching investor data:', error);
         // Fallback to empty data if API fails
         setMyInterests([]);
-        setStats({});
-        setDeals([]);
+        setInvestorStats({});
+        setMyDeals([]);
       } finally {
         setIsLoading(false);
       }
@@ -257,18 +259,20 @@ const InvestorDashboard: React.FC = () => {
       {/* Stats */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <div className="bg-white p-6 rounded-lg shadow">
-          <div className="text-2xl font-bold text-gray-900">{myInterests.length}</div>
+          <div className="text-2xl font-bold text-gray-900">
+            {investorStats.total_interests || myInterests.length}
+          </div>
           <div className="text-gray-600">Properties of Interest</div>
         </div>
         <div className="bg-white p-6 rounded-lg shadow">
           <div className="text-2xl font-bold text-green-600">
-            {myInterests.filter(i => i.is_contacted).length}
+            {Array.isArray(myInterests) ? myInterests.filter(i => i.is_contacted).length : 0}
           </div>
           <div className="text-gray-600">Contacted</div>
         </div>
         <div className="bg-white p-6 rounded-lg shadow">
           <div className="text-2xl font-bold text-yellow-600">
-            {myInterests.filter(i => !i.is_contacted).length}
+            {Array.isArray(myInterests) ? myInterests.filter(i => !i.is_contacted).length : 0}
           </div>
           <div className="text-gray-600">Pending Contact</div>
         </div>
@@ -280,7 +284,7 @@ const InvestorDashboard: React.FC = () => {
           <h2 className="text-lg font-semibold text-gray-900">Your Interest History</h2>
         </div>
         <div className="p-6">
-          {myInterests.length === 0 ? (
+          {!Array.isArray(myInterests) || myInterests.length === 0 ? (
             <div className="text-center py-8">
               <HeartIcon className="mx-auto h-12 w-12 text-gray-400 mb-4" />
               <h3 className="text-lg font-medium text-gray-900 mb-2">No interests yet</h3>
