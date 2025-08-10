@@ -59,9 +59,20 @@ const HomePage: React.FC = () => {
     try {
       setIsLoading(true);
       const response = await listingsAPI.getListings(searchParams);
-      console.log('[DEBUG] Homepage listings response:', response.data); // Debug log
+      console.log('[DEBUG] Homepage listings FULL response:', response); // Full response debug
+      console.log('[DEBUG] Homepage listings response.data:', response.data); // Debug log
+      console.log('[DEBUG] Homepage listings response.data type:', typeof response.data); // Type check
+      console.log('[DEBUG] Homepage listings Array.isArray(response.data):', Array.isArray(response.data)); // Array check
       console.log('[DEBUG] Homepage listings count:', response.data?.length || 0); // Debug log
-      setListings(response.data || []);
+      
+      // Handle both array and paginated response structures
+      const listings = Array.isArray(response.data) 
+        ? response.data 
+        : response.data?.results || response.data?.data || [];
+      console.log('[DEBUG] Homepage processed listings:', listings); // Processed listings
+      console.log('[DEBUG] Homepage processed listings count:', listings.length); // Processed count
+      
+      setListings(listings);
       setError(null);
     } catch (err) {
       console.error('Error fetching listings:', err);
