@@ -85,21 +85,21 @@ const Navbar: React.FC = () => {
 
                 {/* User Dropdown */}
                 {isUserMenuOpen && (
-                  <div className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-gold border border-rei-border-gray py-1">
+                  <div className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-200 py-1 z-50">
                     {userNavLinks.map((link) => (
                       <Link
                         key={link.name}
                         to={link.href}
-                        className="block px-4 py-2 text-sm text-rei-text-gray hover:bg-rei-gold-50 hover:text-rei-gold transition-colors duration-200"
+                        className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 hover:text-gray-900 transition-colors duration-200"
                         onClick={() => setIsUserMenuOpen(false)}
                       >
                         {link.name}
                       </Link>
                     ))}
-                    <hr className="my-1 border-rei-border-gray" />
+                    <hr className="my-1 border-gray-200" />
                     <button
                       onClick={handleLogout}
-                      className="block w-full text-left px-4 py-2 text-sm text-rei-text-gray hover:bg-rei-gold-50 hover:text-rei-gold transition-colors duration-200"
+                      className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 hover:text-gray-900 transition-colors duration-200"
                     >
                       Sign Out
                     </button>
@@ -201,13 +201,16 @@ const Navbar: React.FC = () => {
       )}
 
       {/* Overlay for dropdowns */}
-      {(isUserMenuOpen || isMenuOpen) && (
+      {isUserMenuOpen && (
         <div
           className="fixed inset-0 z-40"
-          onClick={() => {
-            setIsUserMenuOpen(false);
-            setIsMenuOpen(false);
-          }}
+          onClick={() => setIsUserMenuOpen(false)}
+        />
+      )}
+      {isMenuOpen && (
+        <div
+          className="fixed inset-0 z-30"
+          onClick={() => setIsMenuOpen(false)}
         />
       )}
     </nav>
