@@ -59,6 +59,8 @@ const HomePage: React.FC = () => {
     try {
       setIsLoading(true);
       const response = await listingsAPI.getListings(searchParams);
+      console.log('[DEBUG] Homepage listings response:', response.data); // Debug log
+      console.log('[DEBUG] Homepage listings count:', response.data?.length || 0); // Debug log
       setListings(response.data || []);
       setError(null);
     } catch (err) {

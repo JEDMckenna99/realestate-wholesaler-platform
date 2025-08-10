@@ -23,6 +23,9 @@ class ListingListView(generics.ListAPIView):
     
     def get_queryset(self):
         queryset = Listing.objects.filter(status='approved')
+        print(f"[DEBUG] Approved listings count: {queryset.count()}")  # Debug log
+        print(f"[DEBUG] All listings count: {Listing.objects.all().count()}")  # Debug log
+        print(f"[DEBUG] Pending listings count: {Listing.objects.filter(status='pending').count()}")  # Debug log
         
         # Apply search filters
         keyword = self.request.query_params.get('keyword', '')
