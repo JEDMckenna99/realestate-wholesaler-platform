@@ -114,7 +114,7 @@ const listingsAPI = {
 
   // Create new listing
   createListing: (data: any) => {
-    return api.post('/listings/', data);
+    return api.post('/listings/create/', data);
   },
 
   // Update listing
@@ -125,6 +125,15 @@ const listingsAPI = {
   // Delete listing
   deleteListing: (id: number | string) => {
     return api.delete(`/listings/${id}/`);
+  },
+
+  // Upload listing image
+  uploadListingImage: (formData: FormData) => {
+    return api.post('/listings/images/upload/', formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    });
   },
 
   // Get user's listings

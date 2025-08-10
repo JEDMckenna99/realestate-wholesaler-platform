@@ -16,7 +16,7 @@ interface FormData {
   city: string;
   state: string;
   zip_code: string;
-  area_code: string;
+
   bedrooms: string;
   bathrooms: string;
   square_feet: string;
@@ -46,7 +46,7 @@ const CreateListingPage: React.FC = () => {
     city: '',
     state: '',
     zip_code: '',
-    area_code: '',
+
     bedrooms: '',
     bathrooms: '',
     square_feet: '',
@@ -63,11 +63,33 @@ const CreateListingPage: React.FC = () => {
 
   const [errors, setErrors] = useState<Errors>({});
   const [isLoading, setIsLoading] = useState(false);
+  const [selectedImages, setSelectedImages] = useState<File[]>([]);
+  const [imagePreviewUrls, setImagePreviewUrls] = useState<string[]>([]);
 
   const createListing = async (data: FormData) => {
     try {
       setIsLoading(true);
-      await listingsAPI.createListing(data);
+      
+      // Create the listing first
+      const response = await listingsAPI.createListing(data);
+      const listingId = response.data.id;
+      
+      // Upload images if any are selected
+      if (selectedImages.length > 0) {
+        for (const image of selectedImages) {
+          const imageFormData = new FormData();
+          imageFormData.append('image', image);
+          imageFormData.append('listing', listingId.toString());
+          
+          try {
+            await listingsAPI.uploadListingImage(imageFormData);
+          } catch (imageError) {
+            console.error('Error uploading image:', imageError);
+            // Continue with other images even if one fails
+          }
+        }
+      }
+      
       navigate('/dashboard');
       alert('Listing created successfully! It will be reviewed by an admin before going live.');
     } catch (error: any) {
@@ -115,6 +137,30 @@ const CreateListingPage: React.FC = () => {
     }
 
     createListing(formData);
+  };
+
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || []);
+    if (files.length === 0) return;
+
+    // Limit to 5 images
+    const newImages = [...selectedImages, ...files].slice(0, 5);
+    setSelectedImages(newImages);
+
+    // Create preview URLs
+    const newPreviewUrls = newImages.map(file => URL.createObjectURL(file));
+    setImagePreviewUrls(newPreviewUrls);
+  };
+
+  const removeImage = (index: number) => {
+    const newImages = selectedImages.filter((_, i) => i !== index);
+    const newPreviewUrls = imagePreviewUrls.filter((_, i) => i !== index);
+    
+    // Clean up the removed URL
+    URL.revokeObjectURL(imagePreviewUrls[index]);
+    
+    setSelectedImages(newImages);
+    setImagePreviewUrls(newPreviewUrls);
   };
 
   const getFieldError = (fieldName: string): string => {
@@ -289,18 +335,6 @@ const CreateListingPage: React.FC = () => {
                       <p className="mt-1 text-sm text-red-600">{getFieldError('zip_code')}</p>
                     )}
                   </div>
-                </div>
-
-                <div>
-                  <label className="form-label">Area Code</label>
-                  <input
-                    type="text"
-                    name="area_code"
-                    value={formData.area_code}
-                    onChange={handleChange}
-                    className="form-input"
-                    placeholder="90210"
-                  />
                 </div>
               </div>
             </div>
@@ -477,6 +511,48 @@ const CreateListingPage: React.FC = () => {
                 <p className="text-sm text-gray-500 mt-1">
                   Comma-separated keywords to help investors find your property
                 </p>
+              </div>
+            </div>
+
+            {/* Property Images */}
+            <div>
+              <h3 className="text-lg font-medium text-gray-900 mb-4">Property Images</h3>
+              <div className="space-y-4">
+                <div>
+                  <label className="form-label">Upload Images (Max 5)</label>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    onChange={handleImageChange}
+                    className="form-input"
+                  />
+                  <p className="text-sm text-gray-500 mt-1">
+                    Upload high-quality photos of the property. First image will be used as the main photo.
+                  </p>
+                </div>
+
+                {/* Image Previews */}
+                {imagePreviewUrls.length > 0 && (
+                  <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+                    {imagePreviewUrls.map((url, index) => (
+                      <div key={index} className="relative">
+                        <img
+                          src={url}
+                          alt={`Preview ${index + 1}`}
+                          className="w-full h-24 object-cover rounded-lg border"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => removeImage(index)}
+                          className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs hover:bg-red-600"
+                        >
+                          ×
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
 
