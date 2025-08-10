@@ -4,7 +4,8 @@
   "description": "Real Estate Wholesaler Platform - Full Stack Application",
   "main": "index.js",
   "scripts": {
-    "build": "cd frontend && npm install && npm run build",
+    "heroku-prebuild": "cd frontend && npm install",
+    "build": "cd frontend && NODE_OPTIONS='--max-old-space-size=512' npm run build",
     "start": "cd backend && python manage.py collectstatic --noinput && gunicorn core.wsgi:application --bind 0.0.0.0:$PORT",
     "dev:backend": "cd backend && python manage.py runserver",
     "dev:frontend": "cd frontend && npm start",
