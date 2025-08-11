@@ -119,10 +119,6 @@ MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
 # Cloudinary configuration for image storage
-import cloudinary
-import cloudinary.uploader
-import cloudinary.api
-
 CLOUDINARY_STORAGE = {
     'CLOUD_NAME': config('CLOUDINARY_CLOUD_NAME', default=''),
     'API_KEY': config('CLOUDINARY_API_KEY', default=''),
@@ -131,8 +127,15 @@ CLOUDINARY_STORAGE = {
 
 # Use Cloudinary for media files in production, local storage in development
 if not DEBUG and CLOUDINARY_STORAGE['CLOUD_NAME']:
-    cloudinary.config(**CLOUDINARY_STORAGE)
-    DEFAULT_FILE_STORAGE = 'cloudinary_storage.storage.MediaCloudinaryStorage'
+    try:
+        import cloudinary
+        import cloudinary.uploader
+        import cloudinary.api
+        cloudinary.config(**CLOUDINARY_STORAGE)
+        DEFAULT_FILE_STORAGE = 'cloudinary_storage.storage.MediaCloudinaryStorage'
+    except ImportError:
+        # Fallback to local storage if Cloudinary not available
+        DEFAULT_FILE_STORAGE = 'django.core.files.storage.FileSystemStorage'
 else:
     # Use local media storage for development
     DEFAULT_FILE_STORAGE = 'django.core.files.storage.FileSystemStorage'
