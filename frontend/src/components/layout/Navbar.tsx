@@ -28,7 +28,6 @@ const Navbar: React.FC = () => {
     { name: 'Dashboard', href: '/dashboard' },
     { name: 'Profile', href: '/profile' },
     ...(user?.role === 'wholesaler' ? [{ name: 'My Listings', href: '/my-listings' }] : []),
-    ...(user?.role === 'admin' ? [{ name: 'Admin Panel', href: '/admin' }] : []),
   ] : [];
 
   return (
