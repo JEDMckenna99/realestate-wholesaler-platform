@@ -119,7 +119,7 @@ const listingsAPI = {
 
   // Update listing
   updateListing: (id: number | string, data: any) => {
-    return api.patch(`/listings/${id}/`, data);
+    return api.patch(`/listings/${id}/update/`, data);
   },
 
   // Delete listing
