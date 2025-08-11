@@ -94,7 +94,9 @@ urlpatterns += [
     re_path(r'^(?!api/)(?!admin/)(?!manifest\.json)(?!.*\.svg).*$', TemplateView.as_view(template_name='index.html'), name='react_app'),
 ]
 
-# Serve media files in development
+# Serve media files (both development and production)
+urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+
+# Serve static files in development only (production uses WhiteNoise)
 if settings.DEBUG:
-    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
     urlpatterns += static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)
