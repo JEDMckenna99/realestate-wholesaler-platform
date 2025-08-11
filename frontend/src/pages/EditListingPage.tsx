@@ -289,8 +289,11 @@ const EditListingPage: React.FC = () => {
   // Loading state
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <LoadingSpinner />
+      <div className="min-h-screen bg-rei-off-white flex items-center justify-center">
+        <div className="text-center">
+          <LoadingSpinner size="lg" color="gold" />
+          <p className="mt-4 text-rei-black font-medium">Loading listing details...</p>
+        </div>
       </div>
     );
   }
@@ -298,17 +301,18 @@ const EditListingPage: React.FC = () => {
   // Error state
   if (error) {
     return (
-      <div className="min-h-screen bg-gray-50">
+      <div className="min-h-screen bg-rei-off-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <div className="bg-white rounded-lg shadow-lg p-6">
+          <div className="bg-white rounded-lg shadow-lg p-6 border border-rei-gold-light">
             <div className="flex items-center mb-4">
-              <ExclamationTriangleIcon className="h-8 w-8 text-red-500 mr-3" />
-              <h1 className="text-2xl font-bold text-gray-900">Error</h1>
+              <ExclamationTriangleIcon className="h-8 w-8 text-rei-error mr-3" />
+              <h1 className="text-2xl font-elegant font-bold text-rei-black">Error</h1>
             </div>
-            <p className="text-red-600 mb-6">{error}</p>
+            <p className="text-rei-error mb-6 font-medium">{error}</p>
             <Button
               onClick={() => navigate('/dashboard')}
-              className="bg-gray-600 hover:bg-gray-700"
+              variant="secondary"
+              size="lg"
             >
               Back to Dashboard
             </Button>
@@ -323,16 +327,16 @@ const EditListingPage: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-rei-off-white">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="bg-white rounded-lg shadow-lg overflow-hidden">
+        <div className="bg-white shadow-lg rounded-lg overflow-hidden border border-rei-gold-light">
           {/* Header */}
-          <div className="bg-gradient-to-r from-blue-600 to-blue-700 px-6 py-8">
+          <div className="px-6 py-6 border-b border-rei-gold-light bg-gradient-to-r from-rei-black to-rei-black-light">
             <div className="flex items-center">
-              <HomeIcon className="h-8 w-8 text-white mr-3" />
+              <HomeIcon className="w-8 h-8 text-rei-gold mr-3" />
               <div>
-                <h1 className="text-3xl font-bold text-white">Edit Listing</h1>
-                <p className="text-blue-100 mt-1">
+                <h1 className="text-3xl font-elegant font-bold text-rei-white">Edit Listing</h1>
+                <p className="text-rei-gold-light mt-1 font-medium">
                   Update property details and information
                 </p>
               </div>
@@ -342,8 +346,11 @@ const EditListingPage: React.FC = () => {
           {/* Form */}
           <form onSubmit={handleSubmit} className="p-6 space-y-8">
             {/* Basic Information */}
-            <div className="bg-gray-50 rounded-lg p-6">
-              <h2 className="text-xl font-semibold text-gray-900 mb-4">Basic Information</h2>
+            <div className="bg-rei-gold-50 rounded-lg p-6 border border-rei-gold-light">
+              <h2 className="text-xl font-elegant font-bold text-rei-black mb-4 flex items-center">
+                <span className="w-2 h-6 bg-rei-gold rounded mr-3"></span>
+                Basic Information
+              </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="md:col-span-2">
                   <Input
@@ -379,7 +386,7 @@ const EditListingPage: React.FC = () => {
                 />
                 
                 <div className="md:col-span-2">
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label className="block text-sm font-medium text-rei-black mb-2">
                     Description
                   </label>
                   <textarea
@@ -387,19 +394,22 @@ const EditListingPage: React.FC = () => {
                     value={formData.description}
                     onChange={handleInputChange}
                     rows={4}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                    className="w-full px-3 py-2 border border-rei-gold-light rounded-md shadow-sm focus:outline-none focus:ring-rei-gold focus:border-rei-gold transition-colors"
                     placeholder="Describe the property, its features, and what makes it special..."
                   />
                   {errors.description && (
-                    <p className="mt-1 text-sm text-red-600">{getErrorString(errors.description)}</p>
+                    <p className="mt-1 text-sm text-rei-error">{getErrorString(errors.description)}</p>
                   )}
                 </div>
               </div>
             </div>
 
             {/* Location */}
-            <div className="bg-gray-50 rounded-lg p-6">
-              <h2 className="text-xl font-semibold text-gray-900 mb-4">Location</h2>
+            <div className="bg-rei-gold-50 rounded-lg p-6 border border-rei-gold-light">
+              <h2 className="text-xl font-elegant font-bold text-rei-black mb-4 flex items-center">
+                <span className="w-2 h-6 bg-rei-gold rounded mr-3"></span>
+                Location
+              </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="md:col-span-2">
                   <Input
@@ -448,8 +458,11 @@ const EditListingPage: React.FC = () => {
             </div>
 
             {/* Property Details */}
-            <div className="bg-gray-50 rounded-lg p-6">
-              <h2 className="text-xl font-semibold text-gray-900 mb-4">Property Details</h2>
+            <div className="bg-rei-gold-50 rounded-lg p-6 border border-rei-gold-light">
+              <h2 className="text-xl font-elegant font-bold text-rei-black mb-4 flex items-center">
+                <span className="w-2 h-6 bg-rei-gold rounded mr-3"></span>
+                Property Details
+              </h2>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <Input
                   label="Bedrooms"
@@ -516,8 +529,11 @@ const EditListingPage: React.FC = () => {
             </div>
 
             {/* Features */}
-            <div className="bg-gray-50 rounded-lg p-6">
-              <h2 className="text-xl font-semibold text-gray-900 mb-4">Features</h2>
+            <div className="bg-rei-gold-50 rounded-lg p-6 border border-rei-gold-light">
+              <h2 className="text-xl font-elegant font-bold text-rei-black mb-4 flex items-center">
+                <span className="w-2 h-6 bg-rei-gold rounded mr-3"></span>
+                Features
+              </h2>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <div className="flex items-center">
                   <input
@@ -526,9 +542,9 @@ const EditListingPage: React.FC = () => {
                     name="has_pool"
                     checked={formData.has_pool}
                     onChange={handleInputChange}
-                    className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                    className="h-4 w-4 text-rei-gold focus:ring-rei-gold border-rei-gold-light rounded"
                   />
-                  <label htmlFor="has_pool" className="ml-2 block text-sm text-gray-900">
+                  <label htmlFor="has_pool" className="ml-2 block text-sm text-rei-black font-medium">
                     Swimming Pool
                   </label>
                 </div>
@@ -540,9 +556,9 @@ const EditListingPage: React.FC = () => {
                     name="has_basement"
                     checked={formData.has_basement}
                     onChange={handleInputChange}
-                    className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                    className="h-4 w-4 text-rei-gold focus:ring-rei-gold border-rei-gold-light rounded"
                   />
-                  <label htmlFor="has_basement" className="ml-2 block text-sm text-gray-900">
+                  <label htmlFor="has_basement" className="ml-2 block text-sm text-rei-black font-medium">
                     Basement
                   </label>
                 </div>
@@ -554,9 +570,9 @@ const EditListingPage: React.FC = () => {
                     name="is_furnished"
                     checked={formData.is_furnished}
                     onChange={handleInputChange}
-                    className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                    className="h-4 w-4 text-rei-gold focus:ring-rei-gold border-rei-gold-light rounded"
                   />
-                  <label htmlFor="is_furnished" className="ml-2 block text-sm text-gray-900">
+                  <label htmlFor="is_furnished" className="ml-2 block text-sm text-rei-black font-medium">
                     Furnished
                   </label>
                 </div>
@@ -564,8 +580,11 @@ const EditListingPage: React.FC = () => {
             </div>
 
             {/* Financial Information */}
-            <div className="bg-gray-50 rounded-lg p-6">
-              <h2 className="text-xl font-semibold text-gray-900 mb-4">Financial Information</h2>
+            <div className="bg-rei-gold-50 rounded-lg p-6 border border-rei-gold-light">
+              <h2 className="text-xl font-elegant font-bold text-rei-black mb-4 flex items-center">
+                <span className="w-2 h-6 bg-rei-gold rounded mr-3"></span>
+                Financial Information
+              </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <Input
                   label="Estimated Repair Cost ($)"
@@ -590,8 +609,11 @@ const EditListingPage: React.FC = () => {
             </div>
 
             {/* Keywords */}
-            <div className="bg-gray-50 rounded-lg p-6">
-              <h2 className="text-xl font-semibold text-gray-900 mb-4">SEO & Search</h2>
+            <div className="bg-rei-gold-50 rounded-lg p-6 border border-rei-gold-light">
+              <h2 className="text-xl font-elegant font-bold text-rei-black mb-4 flex items-center">
+                <span className="w-2 h-6 bg-rei-gold rounded mr-3"></span>
+                SEO & Search
+              </h2>
               <Input
                 label="Keywords"
                 name="keywords"
@@ -604,17 +626,20 @@ const EditListingPage: React.FC = () => {
             </div>
 
             {/* Images */}
-            <div className="bg-gray-50 rounded-lg p-6">
-              <h2 className="text-xl font-semibold text-gray-900 mb-4">Add New Images</h2>
+            <div className="bg-rei-gold-50 rounded-lg p-6 border border-rei-gold-light">
+              <h2 className="text-xl font-elegant font-bold text-rei-black mb-4 flex items-center">
+                <span className="w-2 h-6 bg-rei-gold rounded mr-3"></span>
+                Add New Images
+              </h2>
               <div className="space-y-4">
                 <input
                   type="file"
                   accept="image/*"
                   multiple
                   onChange={handleImageChange}
-                  className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
+                  className="block w-full text-sm text-rei-black file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-rei-gold file:text-rei-black hover:file:bg-rei-gold-dark transition-colors"
                 />
-                <p className="text-sm text-gray-600">
+                <p className="text-sm text-rei-text-gray">
                   Select up to 5 images. Supported formats: JPG, PNG, WebP
                 </p>
 
@@ -631,7 +656,7 @@ const EditListingPage: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => removeImage(index)}
-                          className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs hover:bg-red-600"
+                          className="absolute -top-2 -right-2 bg-rei-error text-white rounded-full w-6 h-6 flex items-center justify-center text-xs hover:bg-red-700 transition-colors shadow-md"
                         >
                           ×
                         </button>
@@ -643,11 +668,12 @@ const EditListingPage: React.FC = () => {
             </div>
 
             {/* Submit Buttons */}
-            <div className="flex justify-between items-center pt-6 border-t border-gray-200">
+            <div className="flex justify-between items-center pt-6 border-t border-rei-gold-light">
               <Button
                 type="button"
                 onClick={() => navigate('/dashboard')}
-                className="bg-gray-600 hover:bg-gray-700"
+                variant="secondary"
+                size="lg"
               >
                 Cancel
               </Button>
@@ -655,7 +681,8 @@ const EditListingPage: React.FC = () => {
               <Button
                 type="submit"
                 disabled={isSubmitting}
-                className="bg-blue-600 hover:bg-blue-700"
+                variant="primary"
+                size="lg"
               >
                 {isSubmitting ? (
                   <div className="flex items-center">
