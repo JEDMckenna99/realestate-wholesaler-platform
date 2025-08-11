@@ -1,6 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { useQuery, useMutation, useQueryClient } from 'react-query';
 import { listingsAPI, interestAPI } from '../services/api';
 import { useAuth } from '../contexts/AuthContext';
 import LoadingSpinner from '../components/common/LoadingSpinner';
@@ -37,9 +36,12 @@ interface InterestForm {
 
 const ListingDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
-  const { user, isAuthenticated, isInvestor } = useAuth();
-  const queryClient = useQueryClient();
+  const { isAuthenticated, isInvestor } = useAuth();
+  const [listing, setListing] = useState<any>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [showInterestForm, setShowInterestForm] = useState(false);
+  const [isSubmittingInterest, setIsSubmittingInterest] = useState(false);
   const [interestForm, setInterestForm] = useState<InterestForm>({
     message: '',
     phone_number: '',
@@ -47,39 +49,54 @@ const ListingDetailPage: React.FC = () => {
   });
 
   // Fetch listing details
-  const { data: listingData, isLoading, error } = useQuery(
-    ['listing', id],
-    () => listingsAPI.getListing(id!)
-  );
-
-  // Express interest mutation
-  const interestMutation = useMutation(
-    (data: any) => interestAPI.createInterest(data),
-    {
-      onSuccess: () => {
-        queryClient.invalidateQueries(['listing', id]);
-        setShowInterestForm(false);
-        setInterestForm({
-          message: '',
-          phone_number: '',
-          preferred_contact_method: 'email'
-        });
-        alert('Interest submitted successfully! The wholesaler will contact you soon.');
-      },
-      onError: (error: any) => {
-        alert(error.response?.data?.detail || 'Failed to submit interest');
-      }
+  const fetchListing = async () => {
+    try {
+      setIsLoading(true);
+      setError(null);
+      const response = await listingsAPI.getListing(id!);
+      console.log('[DEBUG] ListingDetailPage response:', response);
+      setListing(response.data);
+    } catch (err: any) {
+      console.error('Error fetching listing:', err);
+      setError(err.response?.data?.detail || 'Failed to load property details');
+    } finally {
+      setIsLoading(false);
     }
-  );
+  };
 
-  const listing = listingData?.data;
+  useEffect(() => {
+    if (id) {
+      fetchListing();
+    }
+  }, [id]);
 
-  const handleInterestSubmit = (e: React.FormEvent) => {
+  const handleInterestSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    interestMutation.mutate({
-      listing: listing.id,
-      ...interestForm
-    });
+    try {
+      setIsSubmittingInterest(true);
+      await interestAPI.createInterest({
+        listing: listing.id,
+        ...interestForm
+      });
+      
+      // Reset form and close modal
+      setShowInterestForm(false);
+      setInterestForm({
+        message: '',
+        phone_number: '',
+        preferred_contact_method: 'email'
+      });
+      
+      alert('Interest submitted successfully! The wholesaler will contact you soon.');
+      
+      // Refresh listing data to update interest count
+      await fetchListing();
+    } catch (error: any) {
+      console.error('Error submitting interest:', error);
+      alert(error.response?.data?.detail || 'Failed to submit interest');
+    } finally {
+      setIsSubmittingInterest(false);
+    }
   };
 
   if (isLoading) {
@@ -468,10 +485,10 @@ const ListingDetailPage: React.FC = () => {
                       <div className="flex space-x-2">
                         <button
                           type="submit"
-                          disabled={interestMutation.isLoading}
+                          disabled={isSubmittingInterest}
                           className="flex-1 btn-primary"
                         >
-                          {interestMutation.isLoading ? (
+                          {isSubmittingInterest ? (
                             <LoadingSpinner size="sm" color="white" />
                           ) : (
                             'Submit Interest'
