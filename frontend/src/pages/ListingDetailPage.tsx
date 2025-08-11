@@ -107,7 +107,17 @@ const ListingDetailPage: React.FC = () => {
   }
 
   // Component to show for unauthenticated users
-  const UnauthenticatedView = () => (
+  const UnauthenticatedView = () => {
+    // If no listing data available, show loading
+    if (!listing) {
+      return (
+        <div className="min-h-screen flex items-center justify-center">
+          <LoadingSpinner size="lg" />
+        </div>
+      );
+    }
+
+    return (
     <div className="min-h-screen bg-rei-off-white">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Back Button */}
@@ -224,11 +234,27 @@ const ListingDetailPage: React.FC = () => {
         </div>
       </div>
     </div>
-  );
+    );
+  };
 
   // If user is not authenticated, show the registration prompt
   if (!isAuthenticated) {
     return <UnauthenticatedView />;
+  }
+
+  // If no listing data, show error (this should not happen after loading/error checks above)
+  if (!listing) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-center">
+          <h1 className="text-2xl font-bold text-gray-900 mb-4">Property Not Found</h1>
+          <p className="text-gray-600 mb-8">Unable to load property details.</p>
+          <Link to="/" className="btn-primary">
+            Back to Home
+          </Link>
+        </div>
+      </div>
+    );
   }
 
   // Authenticated users see the full property details
