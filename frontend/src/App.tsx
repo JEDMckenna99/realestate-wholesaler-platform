@@ -51,7 +51,7 @@ const App: React.FC = () => {
               } />
               
               <Route path="/listings/:id/edit" element={
-                <ProtectedRoute requiredRole="wholesaler">
+                <ProtectedRoute>
                   <EditListingPage />
                 </ProtectedRoute>
               } />
