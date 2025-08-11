@@ -106,6 +106,132 @@ const ListingDetailPage: React.FC = () => {
     );
   }
 
+  // Component to show for unauthenticated users
+  const UnauthenticatedView = () => (
+    <div className="min-h-screen bg-rei-off-white">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* Back Button */}
+        <div className="mb-6">
+          <Link
+            to="/"
+            className="inline-flex items-center text-rei-gold hover:text-rei-gold-dark font-medium"
+          >
+            ← Back to listings
+          </Link>
+        </div>
+
+        {/* Limited Property Preview */}
+        <div className="bg-white rounded-lg shadow-lg overflow-hidden border border-rei-gold-light">
+          {/* Header */}
+          <div className="px-6 py-6 border-b border-rei-gold-light bg-gradient-to-r from-rei-black to-rei-black-light">
+            <div className="flex items-center">
+              <div>
+                <h1 className="text-3xl font-elegant font-bold text-rei-white">{listing.title}</h1>
+                <p className="text-rei-gold-light mt-1 font-medium">
+                  {listing.address}, {listing.city}, {listing.state}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Image with Overlay */}
+          <div className="relative">
+            <div className="aspect-w-16 aspect-h-9 bg-gray-200">
+              <img
+                src={listing.main_image || '/placeholder-house.svg'}
+                alt={listing.title}
+                className="w-full h-96 object-cover filter blur-sm"
+                onError={(e) => {
+                  (e.target as HTMLImageElement).src = '/placeholder-house.svg';
+                }}
+              />
+            </div>
+            {/* Registration Overlay */}
+            <div className="absolute inset-0 bg-rei-black bg-opacity-80 flex items-center justify-center">
+              <div className="text-center px-6 max-w-md">
+                <div className="mb-6">
+                  <div className="w-16 h-16 bg-rei-gold rounded-full flex items-center justify-center mx-auto mb-4">
+                    <svg className="w-8 h-8 text-rei-black" fill="currentColor" viewBox="0 0 20 20">
+                      <path fillRule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clipRule="evenodd" />
+                    </svg>
+                  </div>
+                  <h2 className="text-2xl font-elegant font-bold text-rei-white mb-2">
+                    Premium Property Details
+                  </h2>
+                  <p className="text-rei-gold-light">
+                    Create your free account to view complete property details, financial information, and contact the wholesaler.
+                  </p>
+                </div>
+
+                <div className="space-y-3">
+                  <Link
+                    to="/register"
+                    className="block w-full bg-rei-gold hover:bg-rei-gold-dark text-rei-black font-bold py-3 px-6 rounded-lg transition-colors duration-200"
+                  >
+                    Create Free Account
+                  </Link>
+                  <Link
+                    to="/login"
+                    className="block w-full border-2 border-rei-gold text-rei-gold hover:bg-rei-gold hover:text-rei-black font-bold py-3 px-6 rounded-lg transition-colors duration-200"
+                  >
+                    Sign In
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Limited Information */}
+          <div className="p-6">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+              <div className="text-center p-3 bg-rei-gold-50 rounded-lg">
+                <div className="text-2xl font-bold text-rei-black">{listing.bedrooms || 'N/A'}</div>
+                <div className="text-sm text-rei-text-gray">Bedrooms</div>
+              </div>
+              <div className="text-center p-3 bg-rei-gold-50 rounded-lg">
+                <div className="text-2xl font-bold text-rei-black">{listing.bathrooms || 'N/A'}</div>
+                <div className="text-sm text-rei-text-gray">Bathrooms</div>
+              </div>
+              <div className="text-center p-3 bg-rei-gold-50 rounded-lg">
+                <div className="text-2xl font-bold text-rei-black">
+                  {listing.square_feet ? `${listing.square_feet.toLocaleString()}` : 'N/A'}
+                </div>
+                <div className="text-sm text-rei-text-gray">Sq Ft</div>
+              </div>
+              <div className="text-center p-3 bg-rei-gold-50 rounded-lg">
+                <div className="text-2xl font-bold text-rei-black">${listing.price?.toLocaleString() || 'N/A'}</div>
+                <div className="text-sm text-rei-text-gray">Price</div>
+              </div>
+            </div>
+
+            <div className="text-center py-6 border-t border-rei-gold-light">
+              <p className="text-rei-text-gray mb-4">
+                Join REI Central to access detailed property information, financial analysis, and connect with wholesalers.
+              </p>
+              <div className="flex justify-center space-x-4">
+                <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-rei-gold-light text-rei-black">
+                  ✓ Free Registration
+                </span>
+                <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-rei-gold-light text-rei-black">
+                  ✓ Verified Properties
+                </span>
+                <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-rei-gold-light text-rei-black">
+                  ✓ Direct Contact
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+
+  // If user is not authenticated, show the registration prompt
+  if (!isAuthenticated) {
+    return <UnauthenticatedView />;
+  }
+
+  // Authenticated users see the full property details
   return (
     <div className="min-h-screen bg-gray-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
