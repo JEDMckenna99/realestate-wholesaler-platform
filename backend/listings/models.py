@@ -92,9 +92,22 @@ class Listing(models.Model):
         first_image = self.images.first()
         return first_image.image.url if first_image else None
 
+def listing_image_upload_path(instance, filename):
+    """Generate upload path for listing images"""
+    import uuid
+    from pathlib import Path
+    
+    # Generate a unique filename to avoid conflicts
+    ext = Path(filename).suffix
+    unique_filename = f"{uuid.uuid4()}{ext}"
+    
+    # For Cloudinary: just use the filename (folder is set in settings)
+    # For local storage: use listings/listing_id/filename
+    return f"listings/{instance.listing.id}/{unique_filename}"
+
 class ListingImage(models.Model):
     listing = models.ForeignKey(Listing, on_delete=models.CASCADE, related_name='images')
-    image = models.ImageField(upload_to='listings/')
+    image = models.ImageField(upload_to=listing_image_upload_path)
     caption = models.CharField(max_length=200, blank=True)
     is_primary = models.BooleanField(default=False)
     order = models.PositiveIntegerField(default=0)
