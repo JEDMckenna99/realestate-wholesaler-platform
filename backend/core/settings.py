@@ -123,11 +123,7 @@ CLOUDINARY_STORAGE = {
     'CLOUD_NAME': config('CLOUDINARY_CLOUD_NAME', default=''),
     'API_KEY': config('CLOUDINARY_API_KEY', default=''),
     'API_SECRET': config('CLOUDINARY_API_SECRET', default=''),
-    'FOLDER': 'rei_listings',  # Custom folder in Cloudinary
-    'TRANSFORMATION': {
-        'quality': 'auto:good',
-        'format': 'auto',
-    }
+    'FOLDER': '',  # Use root folder for now
 }
 
 # Use Cloudinary for media files in production, local storage in development
@@ -137,18 +133,20 @@ if not DEBUG and CLOUDINARY_STORAGE['CLOUD_NAME']:
         import cloudinary.uploader
         import cloudinary.api
         
+        # Set the Cloudinary URL environment variable
+        import os
+        os.environ['CLOUDINARY_URL'] = f"cloudinary://{CLOUDINARY_STORAGE['API_KEY']}:{CLOUDINARY_STORAGE['API_SECRET']}@{CLOUDINARY_STORAGE['CLOUD_NAME']}"
+        
         # Configure Cloudinary
         cloudinary.config(
             cloud_name=CLOUDINARY_STORAGE['CLOUD_NAME'],
             api_key=CLOUDINARY_STORAGE['API_KEY'],
-            api_secret=CLOUDINARY_STORAGE['API_SECRET']
+            api_secret=CLOUDINARY_STORAGE['API_SECRET'],
+            secure=True
         )
         
         # Set the storage backend
         DEFAULT_FILE_STORAGE = 'cloudinary_storage.storage.MediaCloudinaryStorage'
-        
-        # Media URL will be handled by Cloudinary
-        MEDIA_URL = f"https://res.cloudinary.com/{CLOUDINARY_STORAGE['CLOUD_NAME']}/"
         
     except ImportError:
         # Fallback to local storage if Cloudinary not available
