@@ -124,7 +124,7 @@ const listingsAPI = {
 
   // Delete listing
   deleteListing: (id: number | string) => {
-    return api.delete(`/listings/${id}/`);
+    return api.delete(`/listings/${id}/delete/`);
   },
 
   // Upload listing image
