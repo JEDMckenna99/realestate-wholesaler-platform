@@ -8,7 +8,7 @@ import HomePage from './pages/HomePage';
 import LoginPage from './pages/auth/LoginPage';
 import RegisterPage from './pages/auth/RegisterPage';
 import DashboardPage from './pages/DashboardPage';
-import AdminDashboard from './pages/admin/AdminDashboard';
+
 import CreateListingPage from './pages/CreateListingPage';
 import EditListingPage from './pages/EditListingPage';
 import ListingDetailPage from './pages/ListingDetailPage';
@@ -59,7 +59,7 @@ const App: React.FC = () => {
               {/* Admin routes */}
               <Route path="/admin/*" element={
                 <ProtectedRoute requiredRole="admin">
-                  <AdminDashboard />
+                  <DashboardPage />
                 </ProtectedRoute>
               } />
               
