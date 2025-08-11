@@ -43,9 +43,9 @@ const App: React.FC = () => {
                 </ProtectedRoute>
               } />
               
-              {/* Wholesaler routes */}
+              {/* Listing creation route - accessible by wholesalers and admins */}
               <Route path="/create-listing" element={
-                <ProtectedRoute requiredRole="wholesaler">
+                <ProtectedRoute>
                   <CreateListingPage />
                 </ProtectedRoute>
               } />

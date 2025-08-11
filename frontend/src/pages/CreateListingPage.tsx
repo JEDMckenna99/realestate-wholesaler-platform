@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { listingsAPI } from '../services/api';
+import { useAuth } from '../contexts/AuthContext';
 import LoadingSpinner from '../components/common/LoadingSpinner';
 import Button from '../components/common/Button';
 import Input from '../components/common/Input';
@@ -37,6 +38,7 @@ interface Errors {
 
 const CreateListingPage: React.FC = () => {
   const navigate = useNavigate();
+  const { isAdmin } = useAuth();
   const [formData, setFormData] = useState<FormData>({
     title: '',
     description: '',
@@ -96,7 +98,11 @@ const CreateListingPage: React.FC = () => {
       }
       
       navigate('/dashboard');
-      alert('Listing created successfully! It will be reviewed by an admin before going live.');
+      if (isAdmin) {
+        alert('Listing created successfully! As an admin, you can approve it immediately from the Listing Management tab.');
+      } else {
+        alert('Listing created successfully! It will be reviewed by an admin before going live.');
+      }
     } catch (error: any) {
       console.error('Error creating listing:', error);
       setErrors(error.response?.data || { general: 'Failed to create listing. Please try again.' });

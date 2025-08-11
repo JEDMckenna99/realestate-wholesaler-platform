@@ -105,9 +105,13 @@ class ListingCreateView(generics.CreateAPIView):
     permission_classes = [permissions.IsAuthenticated]
     
     def perform_create(self, serializer):
-        # Only wholesalers can create listings
-        if not self.request.user.is_wholesaler:
-            raise permissions.PermissionDenied("Only wholesalers can create listings")
+        # Only wholesalers and admins can create listings
+        if not (self.request.user.is_wholesaler or self.request.user.is_admin):
+            raise permissions.PermissionDenied("Only wholesalers and admins can create listings")
+        
+        # For admins creating listings, we need to set a wholesaler
+        # For now, we'll set the admin as the wholesaler, but you might want to
+        # add a field to let admins choose which wholesaler to assign
         serializer.save(wholesaler=self.request.user)
 
 class ListingUpdateView(generics.UpdateAPIView):
