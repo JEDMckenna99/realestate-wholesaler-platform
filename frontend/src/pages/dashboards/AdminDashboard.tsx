@@ -239,7 +239,12 @@ const AdminDashboard: React.FC = () => {
     try {
       await usersAPI.updateUser(userId, { is_active: !currentStatus });
       await fetchData(); // Refresh data
-      alert(`User ${!currentStatus ? 'activated' : 'deactivated'} successfully!`);
+      
+      if (!currentStatus) {
+        alert('User activated successfully! They now have full access to the platform.');
+      } else {
+        alert('User deactivated successfully! They now have unregistered user privileges (view-only access) but their data is preserved.');
+      }
     } catch (error: any) {
       console.error('Error updating user status:', error);
       alert(error.response?.data?.detail || 'Failed to update user status');
@@ -625,10 +630,13 @@ const AdminDashboard: React.FC = () => {
             {/* User Management Header */}
             <div className="bg-white rounded-lg shadow p-6">
               <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                <div>
-                  <h2 className="text-xl font-semibold text-gray-900">User Management</h2>
-                  <p className="text-gray-600 text-sm mt-1">Create, search, verify, and manage all platform users</p>
-                </div>
+                                 <div>
+                   <h2 className="text-xl font-semibold text-gray-900">User Management</h2>
+                   <p className="text-gray-600 text-sm mt-1">Create, search, verify, and manage all platform users</p>
+                   <p className="text-blue-600 text-xs mt-1">
+                     💡 <strong>Deactivated users</strong> have view-only access (like unregistered users) but their data is preserved
+                   </p>
+                 </div>
                 <button
                   onClick={() => setShowCreateUserModal(true)}
                   className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors"
@@ -748,15 +756,25 @@ const AdminDashboard: React.FC = () => {
                           <td className="px-6 py-4 whitespace-nowrap">
                             {getUserBadge(user.role)}
                           </td>
-                          <td className="px-6 py-4 whitespace-nowrap">
-                            <span className={`inline-flex px-2 py-1 text-xs font-medium rounded-full ${
-                              user.is_active 
-                                ? 'bg-green-100 text-green-800' 
-                                : 'bg-red-100 text-red-800'
-                            }`}>
-                              {user.is_active ? 'Active' : 'Inactive'}
-                            </span>
-                          </td>
+                                                     <td className="px-6 py-4 whitespace-nowrap">
+                             <span className={`inline-flex items-center px-2 py-1 text-xs font-medium rounded-full ${
+                               user.is_active 
+                                 ? 'bg-green-100 text-green-800' 
+                                 : 'bg-yellow-100 text-yellow-800'
+                             }`}>
+                               {user.is_active ? (
+                                 <>
+                                   <span className="w-2 h-2 bg-green-500 rounded-full mr-1"></span>
+                                   Active
+                                 </>
+                               ) : (
+                                 <>
+                                   <span className="w-2 h-2 bg-yellow-500 rounded-full mr-1"></span>
+                                   Deactivated
+                                 </>
+                               )}
+                             </span>
+                           </td>
                           <td className="px-6 py-4 whitespace-nowrap">
                             <span className={`inline-flex px-2 py-1 text-xs font-medium rounded-full ${
                               user.is_verified 
@@ -782,17 +800,17 @@ const AdminDashboard: React.FC = () => {
                               >
                                 {user.is_verified ? 'Unverify' : 'Verify'}
                               </button>
-                              <button
-                                onClick={() => handleToggleUserStatus(user.id, user.is_active)}
-                                className={`px-2 py-1 text-xs rounded ${
-                                  user.is_active
-                                    ? 'bg-red-100 text-red-800 hover:bg-red-200'
-                                    : 'bg-green-100 text-green-800 hover:bg-green-200'
-                                }`}
-                                title={user.is_active ? 'Deactivate user' : 'Activate user'}
-                              >
-                                {user.is_active ? 'Deactivate' : 'Activate'}
-                              </button>
+                                                             <button
+                                 onClick={() => handleToggleUserStatus(user.id, user.is_active)}
+                                 className={`px-3 py-1 text-xs font-medium rounded-md transition-colors ${
+                                   user.is_active
+                                     ? 'bg-red-100 text-red-800 hover:bg-red-200 border border-red-300'
+                                     : 'bg-green-100 text-green-800 hover:bg-green-200 border border-green-300'
+                                 }`}
+                                 title={user.is_active ? 'Deactivate user - removes access but keeps data' : 'Activate user - restores full access'}
+                               >
+                                 {user.is_active ? '🔒 Deactivate' : '🔓 Activate'}
+                               </button>
                               <button
                                 onClick={() => handleDeleteUser(user.id, user.username)}
                                 className="px-2 py-1 text-xs rounded bg-red-600 text-white hover:bg-red-700"
