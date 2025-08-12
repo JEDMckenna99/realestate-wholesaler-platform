@@ -21,6 +21,10 @@ interface DashboardStats {
   total_investors: number;
   total_wholesalers: number;
   total_interests: number;
+  // subscription metrics added from backend
+  active_subscriptions?: number;
+  monthly_recurring_revenue?: number;
+  total_revenue?: number;
 }
 
 interface User {
@@ -477,7 +481,7 @@ const AdminDashboard: React.FC = () => {
                   <div className="ml-4">
                     <p className="text-sm font-medium text-gray-600">Monthly Revenue</p>
                     <p className="text-2xl font-bold text-gray-900">
-                      ${subscriptionStats?.monthly_recurring_revenue || 0}
+                      ${stats?.monthly_recurring_revenue ?? 0}
                     </p>
                   </div>
                 </div>
@@ -491,7 +495,7 @@ const AdminDashboard: React.FC = () => {
                   <div className="ml-4">
                     <p className="text-sm font-medium text-gray-600">Active Subscriptions</p>
                     <p className="text-2xl font-bold text-gray-900">
-                      {subscriptionStats?.active_subscriptions || 0}
+                      {stats?.active_subscriptions ?? 0}
                     </p>
                   </div>
                 </div>
@@ -505,7 +509,7 @@ const AdminDashboard: React.FC = () => {
                   <div className="ml-4">
                     <p className="text-sm font-medium text-gray-600">Total Revenue</p>
                     <p className="text-2xl font-bold text-gray-900">
-                      ${subscriptionStats?.total_revenue || 0}
+                      ${stats?.total_revenue ?? 0}
                     </p>
                   </div>
                 </div>
@@ -876,17 +880,23 @@ const AdminDashboard: React.FC = () => {
                                )}
                              </span>
                            </td>
+                          {/* Subscription column: hide for admin users */}
                           <td className="px-6 py-4 whitespace-nowrap">
-                            <span className={`inline-flex px-2 py-1 text-xs font-medium rounded-full ${
-                              user.subscription_active
-                                ? 'bg-emerald-100 text-emerald-800'
-                                : 'bg-orange-100 text-orange-800'
-                            }`}>
-                              {user.subscription_active ? 'Paid' : (user.subscription_status ? user.subscription_status.replace('_',' ') : 'Unpaid')}
-                            </span>
+                            {user.role === 'admin' ? (
+                              <span className="text-xs text-gray-400">—</span>
+                            ) : (
+                              <span className={`inline-flex items-center px-2 py-1 text-xs font-medium rounded-full ${
+                                user.subscription_active
+                                  ? 'bg-emerald-100 text-emerald-800'
+                                  : 'bg-orange-100 text-orange-800'
+                              }`}>
+                                <span className={`w-2 h-2 rounded-full mr-1 ${user.subscription_active ? 'bg-emerald-500' : 'bg-orange-500'}`}></span>
+                                {user.subscription_active ? 'Paid' : 'Unpaid'}
+                              </span>
+                            )}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {user.subscription_renews_on ? new Date(user.subscription_renews_on).toLocaleDateString() : '—'}
+                            {user.role === 'admin' ? '—' : (user.subscription_renews_on ? new Date(user.subscription_renews_on).toLocaleDateString() : '—')}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap">
                                                          <span className={`inline-flex px-2 py-1 text-xs font-medium rounded-full ${

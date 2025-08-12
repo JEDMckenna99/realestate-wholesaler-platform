@@ -4,6 +4,8 @@ from rest_framework.response import Response
 from django.db.models import Q
 from django.utils import timezone
 from .models import Listing, Interest, ListingImage, Deal, UserAnalytics
+from subscriptions.models import Subscription, SubscriptionPlan, PaymentHistory
+from django.db.models import Sum, F
 from .serializers import (
     ListingSerializer, 
     ListingCreateUpdateSerializer,
@@ -321,6 +323,26 @@ def dashboard_stats(request):
         total_interests = Interest.objects.count()
         total_deals = Deal.objects.count()
         
+        # Subscription metrics
+        active_statuses = ['active', 'trialing']
+        active_subscriptions = Subscription.objects.filter(status__in=active_statuses).count()
+
+        monthly_sum = Subscription.objects.filter(
+            status__in=active_statuses,
+            plan__billing_period='monthly'
+        ).aggregate(total=Sum(F('plan__price')))['total'] or 0
+
+        yearly_sum = Subscription.objects.filter(
+            status__in=active_statuses,
+            plan__billing_period='yearly'
+        ).aggregate(total=Sum(F('plan__price')))['total'] or 0
+
+        monthly_recurring_revenue = float(monthly_sum) + (float(yearly_sum) / 12.0 if yearly_sum else 0.0)
+
+        total_revenue = float(
+            PaymentHistory.objects.filter(status='succeeded').aggregate(total=Sum('amount'))['total'] or 0
+        )
+
         stats = {
             'total_users': total_users,
             'total_wholesalers': total_wholesalers,
@@ -328,7 +350,10 @@ def dashboard_stats(request):
             'pending_listings': pending_listings,
             'approved_listings': approved_listings,
             'total_interests': total_interests,
-            'total_deals': total_deals
+            'total_deals': total_deals,
+            'active_subscriptions': active_subscriptions,
+            'monthly_recurring_revenue': round(monthly_recurring_revenue, 2),
+            'total_revenue': round(total_revenue, 2),
         }
     
     elif user.is_wholesaler:
