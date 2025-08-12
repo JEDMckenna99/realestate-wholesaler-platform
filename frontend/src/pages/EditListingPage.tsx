@@ -79,6 +79,7 @@ const EditListingPage: React.FC = () => {
   
   const [selectedImages, setSelectedImages] = useState<File[]>([]);
   const [imagePreviews, setImagePreviews] = useState<string[]>([]);
+  const [isDragging, setIsDragging] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
@@ -212,6 +213,42 @@ const EditListingPage: React.FC = () => {
   const removeImage = (index: number) => {
     setSelectedImages(prev => prev.filter((_, i) => i !== index));
     setImagePreviews(prev => prev.filter((_, i) => i !== index));
+  };
+
+  // Drag and drop handlers
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragging(true);
+  };
+
+  const handleDragLeave = (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragging(false);
+  };
+
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragging(false);
+    
+    const files = Array.from(e.dataTransfer.files);
+    const imageFiles = files.filter(file => file.type.startsWith('image/'));
+    
+    if (imageFiles.length === 0) return;
+
+    // Limit to 5 images
+    const limitedFiles = imageFiles.slice(0, 5);
+    setSelectedImages(prev => [...prev, ...limitedFiles].slice(0, 5));
+
+    // Generate previews
+    limitedFiles.forEach(file => {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        if (e.target?.result) {
+          setImagePreviews(prev => [...prev, e.target!.result as string].slice(0, 5));
+        }
+      };
+      reader.readAsDataURL(file);
+    });
   };
 
   // Handle form submission
@@ -632,16 +669,48 @@ const EditListingPage: React.FC = () => {
                 Add New Images
               </h2>
               <div className="space-y-4">
-                <input
-                  type="file"
-                  accept="image/*"
-                  multiple
-                  onChange={handleImageChange}
-                  className="block w-full text-sm text-rei-black file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-rei-gold file:text-rei-black hover:file:bg-rei-gold-dark transition-colors"
-                />
-                <p className="text-sm text-rei-text-gray">
-                  Select up to 5 images. Supported formats: JPG, PNG, WebP
-                </p>
+                {/* Drag and Drop Area */}
+                <div
+                  onDragOver={handleDragOver}
+                  onDragLeave={handleDragLeave}
+                  onDrop={handleDrop}
+                  className={`relative border-2 border-dashed rounded-lg p-6 text-center transition-colors duration-200 ${
+                    isDragging 
+                      ? 'border-rei-gold bg-rei-gold-light' 
+                      : 'border-rei-gold-light hover:border-rei-gold'
+                  }`}
+                >
+                  <input
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    onChange={handleImageChange}
+                    className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                    id="edit-image-upload"
+                  />
+                  
+                  <div className="space-y-2">
+                    <div className="mx-auto w-10 h-10 text-rei-gold">
+                      <svg fill="none" stroke="currentColor" viewBox="0 0 48 48" aria-hidden="true">
+                        <path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    </div>
+                    <div className="text-rei-text-gray">
+                      <label htmlFor="edit-image-upload" className="cursor-pointer">
+                        <span className="font-medium text-rei-gold hover:text-rei-gold-dark">
+                          Click to upload
+                        </span>
+                        <span> or drag and drop images here</span>
+                      </label>
+                    </div>
+                    <p className="text-xs text-rei-text-gray">
+                      JPG, PNG, WebP up to 10MB each (Max 5 images)
+                    </p>
+                    <p className="text-xs text-rei-gold">
+                      💡 Drag and drop multiple images at once
+                    </p>
+                  </div>
+                </div>
 
                 {/* Image Previews */}
                 {imagePreviews.length > 0 && (

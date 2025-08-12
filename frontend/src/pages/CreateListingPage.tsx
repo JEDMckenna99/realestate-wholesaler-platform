@@ -67,6 +67,7 @@ const CreateListingPage: React.FC = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [selectedImages, setSelectedImages] = useState<File[]>([]);
   const [imagePreviewUrls, setImagePreviewUrls] = useState<string[]>([]);
+  const [isDragging, setIsDragging] = useState(false);
 
   const createListing = async (data: FormData) => {
     try {
@@ -151,16 +152,10 @@ const CreateListingPage: React.FC = () => {
   };
 
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(e.target.files || []);
-    if (files.length === 0) return;
-
-    // Limit to 5 images
-    const newImages = [...selectedImages, ...files].slice(0, 5);
-    setSelectedImages(newImages);
-
-    // Create preview URLs
-    const newPreviewUrls = newImages.map(file => URL.createObjectURL(file));
-    setImagePreviewUrls(newPreviewUrls);
+    const files = e.target.files;
+    if (files && files.length > 0) {
+      processFiles(files);
+    }
   };
 
   const removeImage = (index: number) => {
@@ -171,6 +166,50 @@ const CreateListingPage: React.FC = () => {
     URL.revokeObjectURL(imagePreviewUrls[index]);
     
     setSelectedImages(newImages);
+    setImagePreviewUrls(newPreviewUrls);
+  };
+
+  // Drag and drop handlers
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragging(true);
+  };
+
+  const handleDragLeave = (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragging(false);
+  };
+
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragging(false);
+    
+    const files = Array.from(e.dataTransfer.files);
+    const imageFiles = files.filter(file => file.type.startsWith('image/'));
+    
+    if (imageFiles.length === 0) return;
+
+    // Limit to 5 images total
+    const newImages = [...selectedImages, ...imageFiles].slice(0, 5);
+    setSelectedImages(newImages);
+
+    // Create preview URLs
+    const newPreviewUrls = newImages.map(file => URL.createObjectURL(file));
+    setImagePreviewUrls(newPreviewUrls);
+  };
+
+  const processFiles = (files: FileList | File[]) => {
+    const fileArray = Array.from(files);
+    const imageFiles = fileArray.filter(file => file.type.startsWith('image/'));
+    
+    if (imageFiles.length === 0) return;
+
+    // Limit to 5 images total
+    const newImages = [...selectedImages, ...imageFiles].slice(0, 5);
+    setSelectedImages(newImages);
+
+    // Create preview URLs
+    const newPreviewUrls = newImages.map(file => URL.createObjectURL(file));
     setImagePreviewUrls(newPreviewUrls);
   };
 
@@ -529,18 +568,47 @@ const CreateListingPage: React.FC = () => {
             <div>
               <h3 className="text-lg font-medium text-gray-900 mb-4">Property Images</h3>
               <div className="space-y-4">
-                <div>
-                  <label className="form-label">Upload Images (Max 5)</label>
+                {/* Drag and Drop Area */}
+                <div
+                  onDragOver={handleDragOver}
+                  onDragLeave={handleDragLeave}
+                  onDrop={handleDrop}
+                  className={`relative border-2 border-dashed rounded-lg p-8 text-center transition-colors duration-200 ${
+                    isDragging 
+                      ? 'border-blue-500 bg-blue-50' 
+                      : 'border-gray-300 hover:border-gray-400'
+                  }`}
+                >
                   <input
                     type="file"
                     accept="image/*"
                     multiple
                     onChange={handleImageChange}
-                    className="form-input"
+                    className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                    id="image-upload"
                   />
-                  <p className="text-sm text-gray-500 mt-1">
-                    Upload high-quality photos of the property. First image will be used as the main photo.
-                  </p>
+                  
+                  <div className="space-y-2">
+                    <div className="mx-auto w-12 h-12 text-gray-400">
+                      <svg fill="none" stroke="currentColor" viewBox="0 0 48 48" aria-hidden="true">
+                        <path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    </div>
+                    <div className="text-gray-600">
+                      <label htmlFor="image-upload" className="cursor-pointer">
+                        <span className="font-medium text-blue-600 hover:text-blue-500">
+                          Click to upload
+                        </span>
+                        <span> or drag and drop images here</span>
+                      </label>
+                    </div>
+                    <p className="text-xs text-gray-500">
+                      PNG, JPG, GIF up to 10MB each (Max 5 images)
+                    </p>
+                    <p className="text-xs text-gray-400">
+                      💡 First image will be used as the main photo
+                    </p>
+                  </div>
                 </div>
 
                 {/* Image Previews */}
