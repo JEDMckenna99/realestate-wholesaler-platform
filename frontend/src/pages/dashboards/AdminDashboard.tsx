@@ -184,14 +184,18 @@ const AdminDashboard: React.FC = () => {
     try {
       setIsCreatingUser(true);
       
-      // Remove password_confirm from the data sent to API
-      const { password_confirm, ...apiData } = userData;
+      // Debug: Log the form data being sent
+      console.log('Form data being sent to API:', userData);
       
-      await usersAPI.createUser({
-        ...apiData,
+      // Send all data including password_confirm for backend validation
+      const apiData = {
+        ...userData,
         is_active: userData.is_active || true
         // is_verified: false  // Temporarily disabled until database migration
-      });
+      };
+      
+      console.log('Final API data:', apiData);
+      await usersAPI.createUser(apiData);
       
       await fetchData(); // Refresh data
       setShowCreateUserModal(false);
