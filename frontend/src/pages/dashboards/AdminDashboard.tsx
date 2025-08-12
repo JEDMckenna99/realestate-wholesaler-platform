@@ -20,7 +20,11 @@ interface User {
   last_name: string;
   role: string;
   is_active: boolean;
+  is_verified: boolean;
   date_joined: string;
+  phone_number?: string;
+  company_name?: string;
+  bio?: string;
 }
 
 interface Listing {
@@ -48,7 +52,14 @@ const AdminDashboard: React.FC = () => {
   const [allListings, setAllListings] = useState<Listing[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<'dashboard' | 'listings'>('dashboard');
+  const [activeTab, setActiveTab] = useState<'dashboard' | 'listings' | 'users'>('dashboard');
+  
+  // User Management State
+  const [searchQuery, setSearchQuery] = useState('');
+  const [userTypeFilter, setUserTypeFilter] = useState<'all' | 'admin' | 'wholesaler' | 'investor'>('all');
+  const [showCreateUserModal, setShowCreateUserModal] = useState(false);
+  const [selectedUser, setSelectedUser] = useState<User | null>(null);
+  const [isCreatingUser, setIsCreatingUser] = useState(false);
 
   const fetchData = async () => {
     try {
@@ -156,6 +167,111 @@ const AdminDashboard: React.FC = () => {
     );
   };
 
+  // User Management Functions
+  const filteredUsers = users.filter(user => {
+    const matchesSearch = searchQuery === '' || 
+      user.username.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      user.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      `${user.first_name} ${user.last_name}`.toLowerCase().includes(searchQuery.toLowerCase());
+    
+    const matchesType = userTypeFilter === 'all' || user.role === userTypeFilter;
+    
+    return matchesSearch && matchesType;
+  });
+
+  const handleCreateUser = async (userData: any) => {
+    try {
+      setIsCreatingUser(true);
+      // For now, we'll use a simple prompt-based user creation
+      // TODO: Replace with a proper modal component
+      const username = prompt('Enter username:');
+      const email = prompt('Enter email:');
+      const password = prompt('Enter password:');
+      const firstName = prompt('Enter first name:');
+      const lastName = prompt('Enter last name:');
+      const role = prompt('Enter role (admin/wholesaler/investor):') as 'admin' | 'wholesaler' | 'investor';
+      
+      if (!username || !email || !password || !firstName || !lastName || !role) {
+        alert('All fields are required');
+        return;
+      }
+      
+      if (!['admin', 'wholesaler', 'investor'].includes(role)) {
+        alert('Role must be admin, wholesaler, or investor');
+        return;
+      }
+      
+      await usersAPI.createUser({
+        username,
+        email,
+        password,
+        first_name: firstName,
+        last_name: lastName,
+        role,
+        is_active: true,
+        is_verified: false
+      });
+      
+      await fetchData(); // Refresh data
+      setShowCreateUserModal(false);
+      alert('User created successfully!');
+    } catch (error: any) {
+      console.error('Error creating user:', error);
+      alert(error.response?.data?.detail || 'Failed to create user');
+    } finally {
+      setIsCreatingUser(false);
+    }
+  };
+
+  const handleToggleUserStatus = async (userId: number, currentStatus: boolean) => {
+    try {
+      await usersAPI.updateUser(userId, { is_active: !currentStatus });
+      await fetchData(); // Refresh data
+      alert(`User ${!currentStatus ? 'activated' : 'deactivated'} successfully!`);
+    } catch (error: any) {
+      console.error('Error updating user status:', error);
+      alert(error.response?.data?.detail || 'Failed to update user status');
+    }
+  };
+
+  const handleVerifyUser = async (userId: number, currentVerified: boolean) => {
+    try {
+      await usersAPI.updateUser(userId, { is_verified: !currentVerified });
+      await fetchData(); // Refresh data
+      alert(`User ${!currentVerified ? 'verified' : 'unverified'} successfully!`);
+    } catch (error: any) {
+      console.error('Error updating user verification:', error);
+      alert(error.response?.data?.detail || 'Failed to update user verification');
+    }
+  };
+
+  const handleDeleteUser = async (userId: number, username: string) => {
+    if (window.confirm(`Are you sure you want to delete user "${username}"? This action cannot be undone.`)) {
+      try {
+        await usersAPI.deleteUser(userId);
+        await fetchData(); // Refresh data
+        alert('User deleted successfully!');
+      } catch (error: any) {
+        console.error('Error deleting user:', error);
+        alert(error.response?.data?.detail || 'Failed to delete user');
+      }
+    }
+  };
+
+  const getUserBadge = (role: string) => {
+    const roleClasses = {
+      admin: 'bg-purple-100 text-purple-800',
+      wholesaler: 'bg-blue-100 text-blue-800',
+      investor: 'bg-green-100 text-green-800'
+    };
+    
+    return (
+      <span className={`inline-flex px-2 py-1 text-xs font-medium rounded-full ${roleClasses[role as keyof typeof roleClasses] || 'bg-gray-100 text-gray-800'}`}>
+        {role.charAt(0).toUpperCase() + role.slice(1)}
+      </span>
+    );
+  };
+
   if (isLoading) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
@@ -203,6 +319,16 @@ const AdminDashboard: React.FC = () => {
               }`}
             >
               Listing Management
+            </button>
+            <button
+              onClick={() => setActiveTab('users')}
+              className={`whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm ${
+                activeTab === 'users'
+                  ? 'border-blue-500 text-blue-600'
+                  : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+              }`}
+            >
+              User Management
             </button>
           </nav>
         </div>
@@ -477,6 +603,200 @@ const AdminDashboard: React.FC = () => {
                   </div>
                 )}
               </div>
+            </div>
+          </div>
+        )}
+
+        {/* User Management Tab */}
+        {activeTab === 'users' && (
+          <div className="space-y-6">
+            {/* User Management Header */}
+            <div className="bg-white rounded-lg shadow p-6">
+              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                <div>
+                  <h2 className="text-xl font-semibold text-gray-900">User Management</h2>
+                  <p className="text-gray-600 text-sm mt-1">Create, search, verify, and manage all platform users</p>
+                </div>
+                <button
+                  onClick={() => handleCreateUser({})}
+                  disabled={isCreatingUser}
+                  className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50"
+                >
+                  {isCreatingUser ? 'Creating...' : '+ Create New User'}
+                </button>
+              </div>
+
+              {/* Search and Filter Controls */}
+              <div className="mt-6 flex flex-col sm:flex-row gap-4">
+                <div className="flex-1">
+                  <input
+                    type="text"
+                    placeholder="Search users by name, username, or email..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  />
+                </div>
+                <div className="sm:w-48">
+                  <select
+                    value={userTypeFilter}
+                    onChange={(e) => setUserTypeFilter(e.target.value as 'all' | 'admin' | 'wholesaler' | 'investor')}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  >
+                    <option value="all">All User Types</option>
+                    <option value="admin">Admins</option>
+                    <option value="wholesaler">Wholesalers</option>
+                    <option value="investor">Investors</option>
+                  </select>
+                </div>
+              </div>
+
+              {/* User Stats */}
+              <div className="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-4">
+                <div className="text-center p-3 bg-gray-50 rounded-lg">
+                  <div className="text-lg font-bold text-gray-900">{users.length}</div>
+                  <div className="text-sm text-gray-600">Total Users</div>
+                </div>
+                <div className="text-center p-3 bg-purple-50 rounded-lg">
+                  <div className="text-lg font-bold text-purple-900">{users.filter(u => u.role === 'admin').length}</div>
+                  <div className="text-sm text-purple-600">Admins</div>
+                </div>
+                <div className="text-center p-3 bg-blue-50 rounded-lg">
+                  <div className="text-lg font-bold text-blue-900">{users.filter(u => u.role === 'wholesaler').length}</div>
+                  <div className="text-sm text-blue-600">Wholesalers</div>
+                </div>
+                <div className="text-center p-3 bg-green-50 rounded-lg">
+                  <div className="text-lg font-bold text-green-900">{users.filter(u => u.role === 'investor').length}</div>
+                  <div className="text-sm text-green-600">Investors</div>
+                </div>
+              </div>
+            </div>
+
+            {/* Users Table */}
+            <div className="bg-white rounded-lg shadow overflow-hidden">
+              <div className="px-6 py-4 border-b border-gray-200">
+                <h3 className="text-lg font-medium text-gray-900">
+                  Users ({filteredUsers.length})
+                </h3>
+              </div>
+              
+              {filteredUsers.length === 0 ? (
+                <div className="px-6 py-8 text-center text-gray-500">
+                  {searchQuery || userTypeFilter !== 'all' 
+                    ? 'No users match your search criteria.' 
+                    : 'No users found.'}
+                </div>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="min-w-full divide-y divide-gray-200">
+                    <thead className="bg-gray-50">
+                      <tr>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                          User
+                        </th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                          Role
+                        </th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                          Status
+                        </th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                          Verified
+                        </th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                          Joined
+                        </th>
+                        <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                          Actions
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody className="bg-white divide-y divide-gray-200">
+                      {filteredUsers.map((user) => (
+                        <tr key={user.id} className="hover:bg-gray-50">
+                          <td className="px-6 py-4 whitespace-nowrap">
+                            <div className="flex items-center">
+                              <div className="flex-shrink-0 h-10 w-10">
+                                <div className="h-10 w-10 rounded-full bg-gray-300 flex items-center justify-center">
+                                  <span className="text-sm font-medium text-gray-700">
+                                    {user.first_name?.charAt(0) || user.username.charAt(0)}
+                                  </span>
+                                </div>
+                              </div>
+                              <div className="ml-4">
+                                <div className="text-sm font-medium text-gray-900">
+                                  {user.first_name && user.last_name 
+                                    ? `${user.first_name} ${user.last_name}` 
+                                    : user.username}
+                                </div>
+                                <div className="text-sm text-gray-500">{user.email}</div>
+                                <div className="text-xs text-gray-400">@{user.username}</div>
+                              </div>
+                            </div>
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap">
+                            {getUserBadge(user.role)}
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap">
+                            <span className={`inline-flex px-2 py-1 text-xs font-medium rounded-full ${
+                              user.is_active 
+                                ? 'bg-green-100 text-green-800' 
+                                : 'bg-red-100 text-red-800'
+                            }`}>
+                              {user.is_active ? 'Active' : 'Inactive'}
+                            </span>
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap">
+                            <span className={`inline-flex px-2 py-1 text-xs font-medium rounded-full ${
+                              user.is_verified 
+                                ? 'bg-blue-100 text-blue-800' 
+                                : 'bg-yellow-100 text-yellow-800'
+                            }`}>
+                              {user.is_verified ? '✓ Verified' : '⏳ Unverified'}
+                            </span>
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {formatDate(user.date_joined)}
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                            <div className="flex justify-end space-x-2">
+                              <button
+                                onClick={() => handleVerifyUser(user.id, user.is_verified)}
+                                className={`px-2 py-1 text-xs rounded ${
+                                  user.is_verified
+                                    ? 'bg-yellow-100 text-yellow-800 hover:bg-yellow-200'
+                                    : 'bg-blue-100 text-blue-800 hover:bg-blue-200'
+                                }`}
+                                title={user.is_verified ? 'Remove verification' : 'Verify user'}
+                              >
+                                {user.is_verified ? 'Unverify' : 'Verify'}
+                              </button>
+                              <button
+                                onClick={() => handleToggleUserStatus(user.id, user.is_active)}
+                                className={`px-2 py-1 text-xs rounded ${
+                                  user.is_active
+                                    ? 'bg-red-100 text-red-800 hover:bg-red-200'
+                                    : 'bg-green-100 text-green-800 hover:bg-green-200'
+                                }`}
+                                title={user.is_active ? 'Deactivate user' : 'Activate user'}
+                              >
+                                {user.is_active ? 'Deactivate' : 'Activate'}
+                              </button>
+                              <button
+                                onClick={() => handleDeleteUser(user.id, user.username)}
+                                className="px-2 py-1 text-xs rounded bg-red-600 text-white hover:bg-red-700"
+                                title="Delete user"
+                              >
+                                Delete
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
             </div>
           </div>
         )}

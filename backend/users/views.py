@@ -90,3 +90,24 @@ class UserDetailView(generics.RetrieveUpdateDestroyAPIView):
             return User.objects.all()
         # Others can only access their own profile
         return User.objects.filter(id=self.request.user.id)
+
+class AdminUserCreateView(generics.CreateAPIView):
+    queryset = User.objects.all()
+    serializer_class = UserRegistrationSerializer
+    permission_classes = [permissions.IsAuthenticated]
+    
+    def perform_create(self, serializer):
+        # Only admins can create users
+        if not self.request.user.is_admin:
+            raise permissions.PermissionDenied("Only admins can create users")
+        serializer.save()
+    
+    def create(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        user = serializer.save()
+        
+        return Response({
+            'user': UserSerializer(user).data,
+            'message': 'User created successfully'
+        }, status=status.HTTP_201_CREATED)

@@ -202,6 +202,23 @@ const usersAPI = {
     return api.get(`/auth/users/${id}/`);
   },
 
+  // Create new user (admin only)
+  createUser: (userData: {
+    username: string;
+    email: string;
+    password: string;
+    first_name: string;
+    last_name: string;
+    role: 'admin' | 'investor' | 'wholesaler';
+    phone_number?: string;
+    company_name?: string;
+    bio?: string;
+    is_active?: boolean;
+    is_verified?: boolean;
+  }) => {
+    return api.post('/auth/users/create/', userData);
+  },
+
   // Update user (admin only)
   updateUser: (id: number | string, data: any) => {
     return api.patch(`/auth/users/${id}/`, data);
