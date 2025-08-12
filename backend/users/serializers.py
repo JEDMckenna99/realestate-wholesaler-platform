@@ -32,7 +32,7 @@ class UserSerializer(serializers.ModelSerializer):
         model = User
         fields = [
             'id', 'username', 'email', 'first_name', 'last_name', 
-            'role', 'phone_number', 'company_name', 'bio', 'is_active',
+            'role', 'phone_number', 'company_name', 'bio', 'is_active', 'is_verified',
             'email_notifications', 'new_listings_notifications', 
             'price_drop_notifications', 'preferred_min_price', 
             'preferred_max_price', 'preferred_area_codes',

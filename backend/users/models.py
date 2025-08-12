@@ -12,7 +12,7 @@ class User(AbstractUser):
     phone_number = models.CharField(max_length=20, blank=True)
     company_name = models.CharField(max_length=100, blank=True)
     bio = models.TextField(blank=True)
-    # is_verified = models.BooleanField(default=False, help_text="Whether the user has been verified by an admin")  # Temporarily disabled
+    is_verified = models.BooleanField(default=False, help_text="Whether the user has been verified by an admin")
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     

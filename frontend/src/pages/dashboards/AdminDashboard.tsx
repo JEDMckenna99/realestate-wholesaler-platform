@@ -21,7 +21,7 @@ interface User {
   last_name: string;
   role: string;
   is_active: boolean;
-  is_verified?: boolean; // Optional until database migration
+  is_verified: boolean;
   date_joined: string;
   phone_number?: string;
   company_name?: string;
@@ -778,30 +778,30 @@ const AdminDashboard: React.FC = () => {
                              </span>
                            </td>
                           <td className="px-6 py-4 whitespace-nowrap">
-                            <span className={`inline-flex px-2 py-1 text-xs font-medium rounded-full ${
-                              user.is_verified 
-                                ? 'bg-blue-100 text-blue-800' 
-                                : 'bg-yellow-100 text-yellow-800'
-                            }`}>
-                              {user.is_verified ? '✓ Verified' : (user.is_verified === false ? '⏳ Unverified' : '❓ Unknown')}
-                            </span>
+                                                         <span className={`inline-flex px-2 py-1 text-xs font-medium rounded-full ${
+                               user.is_verified 
+                                 ? 'bg-blue-100 text-blue-800' 
+                                 : 'bg-yellow-100 text-yellow-800'
+                             }`}>
+                               {user.is_verified ? '✓ Verified' : '⏳ Unverified'}
+                             </span>
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                             {formatDate(user.date_joined)}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                             <div className="flex justify-end space-x-2">
-                              <button
-                                onClick={() => handleVerifyUser(user.id, user.is_verified || false)}
-                                className={`px-2 py-1 text-xs rounded ${
-                                  user.is_verified
-                                    ? 'bg-yellow-100 text-yellow-800 hover:bg-yellow-200'
-                                    : 'bg-blue-100 text-blue-800 hover:bg-blue-200'
-                                }`}
-                                title={user.is_verified ? 'Remove verification' : 'Verify user'}
-                              >
-                                {user.is_verified ? 'Unverify' : 'Verify'}
-                              </button>
+                                                             <button
+                                 onClick={() => handleVerifyUser(user.id, user.is_verified)}
+                                 className={`px-2 py-1 text-xs rounded ${
+                                   user.is_verified
+                                     ? 'bg-yellow-100 text-yellow-800 hover:bg-yellow-200'
+                                     : 'bg-blue-100 text-blue-800 hover:bg-blue-200'
+                                 }`}
+                                 title={user.is_verified ? 'Remove verification' : 'Verify user'}
+                               >
+                                 {user.is_verified ? 'Unverify' : 'Verify'}
+                               </button>
                                                              <button
                                  onClick={() => handleToggleUserStatus(user.id, user.is_active)}
                                  className={`px-3 py-1 text-xs font-medium rounded-md transition-colors ${
