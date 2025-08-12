@@ -11,7 +11,7 @@ class UserRegistrationSerializer(serializers.ModelSerializer):
         fields = [
             'username', 'email', 'password', 'password_confirm', 
             'first_name', 'last_name', 'role', 'phone_number', 
-            'company_name', 'bio'
+            'company_name', 'bio', 'is_active'
         ]
     
     def validate(self, attrs):

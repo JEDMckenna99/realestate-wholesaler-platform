@@ -198,9 +198,32 @@ const AdminDashboard: React.FC = () => {
       alert('User created successfully!');
     } catch (error: any) {
       console.error('Error creating user:', error);
-      const errorMessage = error.response?.data?.detail || 
-                          error.response?.data?.message || 
-                          'Failed to create user';
+      
+      // Extract detailed error messages from the server response
+      let errorMessage = 'Failed to create user';
+      
+      if (error.response?.data) {
+        const errorData = error.response.data;
+        
+        // Handle field-specific validation errors
+        if (typeof errorData === 'object' && !errorData.detail && !errorData.message) {
+          const fieldErrors = [];
+          for (const [field, messages] of Object.entries(errorData)) {
+            if (Array.isArray(messages)) {
+              fieldErrors.push(`${field}: ${messages.join(', ')}`);
+            } else if (typeof messages === 'string') {
+              fieldErrors.push(`${field}: ${messages}`);
+            }
+          }
+          if (fieldErrors.length > 0) {
+            errorMessage = 'Validation errors:\n' + fieldErrors.join('\n');
+          }
+        } else {
+          // Handle general error messages
+          errorMessage = errorData.detail || errorData.message || errorMessage;
+        }
+      }
+      
       alert(errorMessage);
       throw error; // Re-throw so modal can handle it
     } finally {

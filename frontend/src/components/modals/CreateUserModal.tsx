@@ -75,8 +75,8 @@ const CreateUserModal: React.FC<CreateUserModalProps> = ({
 
     if (!formData.password) {
       newErrors.password = 'Password is required';
-    } else if (formData.password.length < 6) {
-      newErrors.password = 'Password must be at least 6 characters';
+    } else if (formData.password.length < 8) {
+      newErrors.password = 'Password must be at least 8 characters';
     }
 
     if (!formData.password_confirm) {
@@ -245,7 +245,7 @@ const CreateUserModal: React.FC<CreateUserModalProps> = ({
                   value={formData.password}
                   onChange={handleInputChange}
                   error={errors.password}
-                  placeholder="Minimum 6 characters"
+                  placeholder="Minimum 8 characters"
                 />
                 
                 <Input
