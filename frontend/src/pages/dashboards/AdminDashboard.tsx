@@ -638,9 +638,6 @@ const AdminDashboard: React.FC = () => {
                                  <div>
                    <h2 className="text-xl font-semibold text-gray-900">User Management</h2>
                    <p className="text-gray-600 text-sm mt-1">Create, search, verify, and manage all platform users</p>
-                   <p className="text-blue-600 text-xs mt-1">
-                     💡 <strong>Deactivated users</strong> have view-only access (like unregistered users) but their data is preserved
-                   </p>
                  </div>
                 <button
                   onClick={() => setShowCreateUserModal(true)}
@@ -765,7 +762,7 @@ const AdminDashboard: React.FC = () => {
                              <span className={`inline-flex items-center px-2 py-1 text-xs font-medium rounded-full ${
                                user.is_active 
                                  ? 'bg-green-100 text-green-800' 
-                                 : 'bg-yellow-100 text-yellow-800'
+                                 : 'bg-red-100 text-red-800'
                              }`}>
                                {user.is_active ? (
                                  <>
@@ -774,7 +771,7 @@ const AdminDashboard: React.FC = () => {
                                  </>
                                ) : (
                                  <>
-                                   <span className="w-2 h-2 bg-yellow-500 rounded-full mr-1"></span>
+                                   <span className="w-2 h-2 bg-red-500 rounded-full mr-1"></span>
                                    Deactivated
                                  </>
                                )}
