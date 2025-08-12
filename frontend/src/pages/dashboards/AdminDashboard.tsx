@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { listingsAPI, usersAPI, analyticsAPI } from '../../services/api';
+import CreateUserModal from '../../components/modals/CreateUserModal';
 
 interface DashboardStats {
   total_listings: number;
@@ -182,33 +183,13 @@ const AdminDashboard: React.FC = () => {
   const handleCreateUser = async (userData: any) => {
     try {
       setIsCreatingUser(true);
-      // For now, we'll use a simple prompt-based user creation
-      // TODO: Replace with a proper modal component
-      const username = prompt('Enter username:');
-      const email = prompt('Enter email:');
-      const password = prompt('Enter password:');
-      const firstName = prompt('Enter first name:');
-      const lastName = prompt('Enter last name:');
-      const role = prompt('Enter role (admin/wholesaler/investor):') as 'admin' | 'wholesaler' | 'investor';
       
-      if (!username || !email || !password || !firstName || !lastName || !role) {
-        alert('All fields are required');
-        return;
-      }
-      
-      if (!['admin', 'wholesaler', 'investor'].includes(role)) {
-        alert('Role must be admin, wholesaler, or investor');
-        return;
-      }
+      // Remove password_confirm from the data sent to API
+      const { password_confirm, ...apiData } = userData;
       
       await usersAPI.createUser({
-        username,
-        email,
-        password,
-        first_name: firstName,
-        last_name: lastName,
-        role,
-        is_active: true
+        ...apiData,
+        is_active: userData.is_active || true
         // is_verified: false  // Temporarily disabled until database migration
       });
       
@@ -217,7 +198,11 @@ const AdminDashboard: React.FC = () => {
       alert('User created successfully!');
     } catch (error: any) {
       console.error('Error creating user:', error);
-      alert(error.response?.data?.detail || 'Failed to create user');
+      const errorMessage = error.response?.data?.detail || 
+                          error.response?.data?.message || 
+                          'Failed to create user';
+      alert(errorMessage);
+      throw error; // Re-throw so modal can handle it
     } finally {
       setIsCreatingUser(false);
     }
@@ -618,11 +603,10 @@ const AdminDashboard: React.FC = () => {
                   <p className="text-gray-600 text-sm mt-1">Create, search, verify, and manage all platform users</p>
                 </div>
                 <button
-                  onClick={() => handleCreateUser({})}
-                  disabled={isCreatingUser}
-                  className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50"
+                  onClick={() => setShowCreateUserModal(true)}
+                  className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors"
                 >
-                  {isCreatingUser ? 'Creating...' : '+ Create New User'}
+                  + Create New User
                 </button>
               </div>
 
@@ -800,6 +784,14 @@ const AdminDashboard: React.FC = () => {
             </div>
           </div>
         )}
+
+        {/* Create User Modal */}
+        <CreateUserModal
+          isOpen={showCreateUserModal}
+          onClose={() => setShowCreateUserModal(false)}
+          onSubmit={handleCreateUser}
+          isLoading={isCreatingUser}
+        />
       </div>
     </div>
   );
