@@ -1,0 +1,6 @@
+<svg width="300" height="300" viewBox="0 0 300 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect width="300" height="300" fill="#F5F5DC"/>
+<circle cx="150" cy="120" r="40" fill="#D4AF37"/>
+<path d="M100 200C100 172.386 122.386 150 150 150S200 172.386 200 200V250H100V200Z" fill="#D4AF37"/>
+<text x="150" y="280" text-anchor="middle" fill="#1A1A1A" font-family="Arial, sans-serif" font-size="12" font-weight="bold">Team Member</text>
+</svg>

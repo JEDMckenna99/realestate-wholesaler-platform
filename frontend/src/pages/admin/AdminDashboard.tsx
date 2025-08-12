@@ -1,14 +1,21 @@
 import React, { useState, useEffect } from 'react';
 import { Routes, Route, Link, useLocation } from 'react-router-dom';
 import { listingsAPI, usersAPI, analyticsAPI } from '../../services/api';
+import { stripeService } from '../../services/stripeService';
 import LoadingSpinner from '../../components/common/LoadingSpinner';
+import Button from '../../components/common/Button';
 import { 
   CheckCircleIcon, 
   XCircleIcon,
   ClockIcon,
   UsersIcon,
   HomeIcon,
-  ChartBarIcon
+  ChartBarIcon,
+  CreditCardIcon,
+  CurrencyDollarIcon,
+  BanknotesIcon,
+  ExclamationTriangleIcon,
+  Cog6ToothIcon
 } from '@heroicons/react/24/outline';
 
 const AdminDashboard: React.FC = () => {
@@ -33,6 +40,9 @@ const AdminOverview: React.FC = () => {
   const [pending, setPending] = useState<any[]>([]);
   const [users, setUsers] = useState<any[]>([]);
   const [stats, setStats] = useState<any>({});
+  const [subscriptionStats, setSubscriptionStats] = useState<any>({});
+  const [subscriptions, setSubscriptions] = useState<any[]>([]);
+  const [plans, setPlans] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   const handleApproveListing = async (listingId: number, status: string) => {
@@ -74,12 +84,32 @@ const AdminOverview: React.FC = () => {
       setPending(pendingListings);
       setUsers(usersList);
       setStats(statsResponse.data || {});
+
+      // Fetch subscription data
+      try {
+        const plansData = await stripeService.getPlans();
+        setPlans(plansData);
+        
+        // Mock subscription stats for now (in real app, this would come from backend API)
+        const mockSubscriptionStats = {
+          total_revenue: 2500,
+          active_subscriptions: 10,
+          monthly_recurring_revenue: 2500,
+          churn_rate: 5
+        };
+        
+        setSubscriptionStats(mockSubscriptionStats);
+      } catch (error) {
+        console.error('Error fetching subscription data:', error);
+        setSubscriptionStats({});
+      }
     } catch (error) {
       console.error('Error fetching admin data:', error);
       // Fallback to empty data if API fails
       setPending([]);
       setUsers([]);
       setStats({});
+      setSubscriptionStats({});
     } finally {
       setIsLoading(false);
     }
@@ -109,6 +139,20 @@ const AdminOverview: React.FC = () => {
       bgColor: 'bg-blue-100',
     },
     {
+      name: 'Active Subscriptions',
+      value: subscriptionStats?.active_subscriptions || 0,
+      icon: CreditCardIcon,
+      color: 'text-purple-600',
+      bgColor: 'bg-purple-100',
+    },
+    {
+      name: 'Monthly Revenue',
+      value: `$${subscriptionStats?.monthly_recurring_revenue || 0}`,
+      icon: CurrencyDollarIcon,
+      color: 'text-emerald-600',
+      bgColor: 'bg-emerald-100',
+    },
+    {
       name: 'Wholesalers',
       value: stats.total_wholesalers || (Array.isArray(users) ? users.filter(u => u.role === 'wholesaler').length : 0),
       icon: HomeIcon,
@@ -119,8 +163,8 @@ const AdminOverview: React.FC = () => {
       name: 'Investors',
       value: stats.total_investors || (Array.isArray(users) ? users.filter(u => u.role === 'investor').length : 0),
       icon: ChartBarIcon,
-      color: 'text-purple-600',
-      bgColor: 'bg-purple-100',
+      color: 'text-indigo-600',
+      bgColor: 'bg-indigo-100',
     },
   ];
 
@@ -273,6 +317,13 @@ const AdminOverview: React.FC = () => {
             )}
           </div>
         </div>
+
+        {/* Subscription Management */}
+        <SubscriptionManagement 
+          plans={plans}
+          subscriptionStats={subscriptionStats}
+          onRefresh={fetchData}
+        />
       </div>
     </div>
   );
@@ -561,6 +612,433 @@ const UserManagement: React.FC = () => {
             </tbody>
           </table>
         </div>
+      </div>
+    </div>
+  );
+};
+
+// Subscription Management Component
+interface SubscriptionManagementProps {
+  plans: any[];
+  subscriptionStats: any;
+  onRefresh: () => void;
+}
+
+const SubscriptionManagement: React.FC<SubscriptionManagementProps> = ({ 
+  plans, 
+  subscriptionStats, 
+  onRefresh 
+}) => {
+  const [activeTab, setActiveTab] = useState('overview');
+  const [userSubscriptions, setUserSubscriptions] = useState<any[]>([]);
+  const [paymentHistory, setPaymentHistory] = useState<any[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+
+  const tabs = [
+    { id: 'overview', name: 'Overview', icon: ChartBarIcon },
+    { id: 'subscriptions', name: 'User Subscriptions', icon: UsersIcon },
+    { id: 'plans', name: 'Plans Management', icon: Cog6ToothIcon },
+    { id: 'payments', name: 'Payment History', icon: BanknotesIcon },
+  ];
+
+  const fetchSubscriptionData = async () => {
+    if (activeTab === 'subscriptions' || activeTab === 'payments') {
+      setIsLoading(true);
+      try {
+        // Mock data for now - in real app this would come from backend
+        if (activeTab === 'subscriptions') {
+          const mockSubscriptions = [
+            {
+              id: 1,
+              user: { first_name: 'John', last_name: 'Smith', email: 'john@example.com' },
+              plan: 'Professional',
+              status: 'active',
+              current_period_start: new Date(),
+              current_period_end: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+              amount: 250
+            },
+            {
+              id: 2,
+              user: { first_name: 'Jane', last_name: 'Doe', email: 'jane@example.com' },
+              plan: 'Professional',
+              status: 'past_due',
+              current_period_start: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000),
+              current_period_end: new Date(),
+              amount: 250
+            }
+          ];
+          setUserSubscriptions(mockSubscriptions);
+        } else if (activeTab === 'payments') {
+          const mockPayments = [
+            {
+              id: 1,
+              user: 'John Smith',
+              amount: 250,
+              status: 'succeeded',
+              payment_date: new Date(),
+              description: 'Monthly subscription'
+            },
+            {
+              id: 2,
+              user: 'Jane Doe',
+              amount: 250,
+              status: 'failed',
+              payment_date: new Date(Date.now() - 24 * 60 * 60 * 1000),
+              description: 'Monthly subscription'
+            }
+          ];
+          setPaymentHistory(mockPayments);
+        }
+      } catch (error) {
+        console.error('Error fetching subscription data:', error);
+      } finally {
+        setIsLoading(false);
+      }
+    }
+  };
+
+  useEffect(() => {
+    fetchSubscriptionData();
+  }, [activeTab]);
+
+  const handleCancelSubscription = async (subscriptionId: string) => {
+    if (window.confirm('Are you sure you want to cancel this subscription?')) {
+      try {
+        // In real app, call backend API to cancel subscription
+        console.log('Canceling subscription:', subscriptionId);
+        await fetchSubscriptionData();
+        onRefresh();
+      } catch (error) {
+        console.error('Error canceling subscription:', error);
+        alert('Failed to cancel subscription. Please try again.');
+      }
+    }
+  };
+
+  return (
+    <div className="bg-white rounded-lg shadow">
+      <div className="border-b border-gray-200">
+        <div className="px-6 py-4">
+          <h3 className="text-lg font-medium text-gray-900">Subscription Management</h3>
+          <p className="text-sm text-gray-600 mt-1">Manage subscription plans, users, and billing</p>
+        </div>
+        
+        {/* Tab Navigation */}
+        <div className="px-6">
+          <nav className="-mb-px flex space-x-8">
+            {tabs.map((tab) => (
+              <button
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id)}
+                className={`py-2 px-1 border-b-2 font-medium text-sm flex items-center space-x-2 ${
+                  activeTab === tab.id
+                    ? 'border-rei-gold text-rei-gold'
+                    : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                }`}
+              >
+                <tab.icon className="w-4 h-4" />
+                <span>{tab.name}</span>
+              </button>
+            ))}
+          </nav>
+        </div>
+      </div>
+
+      <div className="p-6">
+        {activeTab === 'overview' && (
+          <div className="space-y-6">
+            {/* Revenue Overview */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div className="bg-emerald-50 rounded-lg p-6">
+                <div className="flex items-center">
+                  <CurrencyDollarIcon className="w-8 h-8 text-emerald-600" />
+                  <div className="ml-4">
+                    <p className="text-sm font-medium text-emerald-600">Monthly Revenue</p>
+                    <p className="text-2xl font-bold text-emerald-900">
+                      ${subscriptionStats?.monthly_recurring_revenue || 0}
+                    </p>
+                  </div>
+                </div>
+              </div>
+              
+              <div className="bg-blue-50 rounded-lg p-6">
+                <div className="flex items-center">
+                  <CreditCardIcon className="w-8 h-8 text-blue-600" />
+                  <div className="ml-4">
+                    <p className="text-sm font-medium text-blue-600">Active Subscriptions</p>
+                    <p className="text-2xl font-bold text-blue-900">
+                      {subscriptionStats?.active_subscriptions || 0}
+                    </p>
+                  </div>
+                </div>
+              </div>
+              
+              <div className="bg-purple-50 rounded-lg p-6">
+                <div className="flex items-center">
+                  <BanknotesIcon className="w-8 h-8 text-purple-600" />
+                  <div className="ml-4">
+                    <p className="text-sm font-medium text-purple-600">Total Revenue</p>
+                    <p className="text-2xl font-bold text-purple-900">
+                      ${subscriptionStats?.total_revenue || 0}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Quick Actions */}
+            <div className="border rounded-lg p-6">
+              <h4 className="text-lg font-medium text-gray-900 mb-4">Quick Actions</h4>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <Button
+                  onClick={() => setActiveTab('subscriptions')}
+                  className="bg-blue-600 hover:bg-blue-700 text-white"
+                >
+                  View Subscriptions
+                </Button>
+                <Button
+                  onClick={() => setActiveTab('plans')}
+                  className="bg-purple-600 hover:bg-purple-700 text-white"
+                >
+                  Manage Plans
+                </Button>
+                <Button
+                  onClick={() => setActiveTab('payments')}
+                  className="bg-emerald-600 hover:bg-emerald-700 text-white"
+                >
+                  Payment History
+                </Button>
+                <Button
+                  onClick={onRefresh}
+                  className="bg-gray-600 hover:bg-gray-700 text-white"
+                >
+                  Refresh Data
+                </Button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'subscriptions' && (
+          <div>
+            <div className="flex justify-between items-center mb-6">
+              <h4 className="text-lg font-medium text-gray-900">User Subscriptions</h4>
+              <Button
+                onClick={fetchSubscriptionData}
+                className="bg-blue-600 hover:bg-blue-700 text-white"
+              >
+                Refresh
+              </Button>
+            </div>
+
+            {isLoading ? (
+              <div className="flex justify-center py-8">
+                <LoadingSpinner />
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="min-w-full divide-y divide-gray-200">
+                  <thead className="bg-gray-50">
+                    <tr>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        User
+                      </th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Plan
+                      </th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Status
+                      </th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Period
+                      </th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Amount
+                      </th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Actions
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="bg-white divide-y divide-gray-200">
+                    {userSubscriptions.map((subscription) => (
+                      <tr key={subscription.id}>
+                        <td className="px-6 py-4 whitespace-nowrap">
+                          <div>
+                            <div className="text-sm font-medium text-gray-900">
+                              {subscription.user.first_name} {subscription.user.last_name}
+                            </div>
+                            <div className="text-sm text-gray-500">
+                              {subscription.user.email}
+                            </div>
+                          </div>
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                          {subscription.plan}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap">
+                          <span className={`px-2 py-1 text-xs rounded-full ${
+                            subscription.status === 'active' ? 'bg-green-100 text-green-800' :
+                            subscription.status === 'past_due' ? 'bg-red-100 text-red-800' :
+                            subscription.status === 'canceled' ? 'bg-gray-100 text-gray-800' :
+                            'bg-yellow-100 text-yellow-800'
+                          }`}>
+                            {subscription.status.replace('_', ' ')}
+                          </span>
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                          {new Date(subscription.current_period_start).toLocaleDateString()} - {' '}
+                          {new Date(subscription.current_period_end).toLocaleDateString()}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                          ${subscription.amount}/month
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                          <button
+                            onClick={() => handleCancelSubscription(subscription.id)}
+                            className="text-red-600 hover:text-red-900 mr-4"
+                          >
+                            Cancel
+                          </button>
+                          <button className="text-blue-600 hover:text-blue-900">
+                            View Details
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        )}
+
+        {activeTab === 'plans' && (
+          <div>
+            <div className="flex justify-between items-center mb-6">
+              <h4 className="text-lg font-medium text-gray-900">Subscription Plans</h4>
+              <Button
+                onClick={() => alert('Plan creation feature coming soon!')}
+                className="bg-rei-gold hover:bg-yellow-600 text-white"
+              >
+                Create New Plan
+              </Button>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {plans.map((plan) => (
+                <div key={plan.id} className="border rounded-lg p-6">
+                  <div className="text-center">
+                    <h5 className="text-xl font-bold text-gray-900">{plan.name}</h5>
+                    <div className="mt-4">
+                      <span className="text-3xl font-bold text-gray-900">
+                        ${plan.price}
+                      </span>
+                      <span className="text-gray-600">/month</span>
+                    </div>
+                    {plan.description && (
+                      <p className="text-gray-600 mt-2">{plan.description}</p>
+                    )}
+                  </div>
+                  
+                  <div className="mt-6 space-y-2">
+                    <Button
+                      onClick={() => alert('Edit plan feature coming soon!')}
+                      className="w-full bg-blue-600 hover:bg-blue-700 text-white"
+                    >
+                      Edit Plan
+                    </Button>
+                    <Button
+                      onClick={() => alert('View analytics feature coming soon!')}
+                      className="w-full bg-gray-600 hover:bg-gray-700 text-white"
+                    >
+                      View Analytics
+                    </Button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'payments' && (
+          <div>
+            <div className="flex justify-between items-center mb-6">
+              <h4 className="text-lg font-medium text-gray-900">Payment History</h4>
+              <Button
+                onClick={fetchSubscriptionData}
+                className="bg-blue-600 hover:bg-blue-700 text-white"
+              >
+                Refresh
+              </Button>
+            </div>
+
+            {isLoading ? (
+              <div className="flex justify-center py-8">
+                <LoadingSpinner />
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="min-w-full divide-y divide-gray-200">
+                  <thead className="bg-gray-50">
+                    <tr>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        User
+                      </th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Amount
+                      </th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Status
+                      </th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Date
+                      </th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Description
+                      </th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Actions
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="bg-white divide-y divide-gray-200">
+                    {paymentHistory.map((payment) => (
+                      <tr key={payment.id}>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                          {payment.user}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                          ${payment.amount}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap">
+                          <span className={`px-2 py-1 text-xs rounded-full ${
+                            payment.status === 'succeeded' ? 'bg-green-100 text-green-800' :
+                            payment.status === 'failed' ? 'bg-red-100 text-red-800' :
+                            'bg-yellow-100 text-yellow-800'
+                          }`}>
+                            {payment.status}
+                          </span>
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                          {new Date(payment.payment_date).toLocaleDateString()}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                          {payment.description}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                          <button className="text-blue-600 hover:text-blue-900">
+                            View Receipt
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );
