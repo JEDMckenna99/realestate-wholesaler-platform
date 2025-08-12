@@ -75,9 +75,10 @@ class UserListView(generics.ListAPIView):
     def get_queryset(self):
         # Only admins can see all users
         if self.request.user.is_admin:
-            return User.objects.all()
+            # Prefetch subscription for rollup fields without N+1 queries
+            return User.objects.select_related('subscription').all()
         # Others can only see themselves
-        return User.objects.filter(id=self.request.user.id)
+        return User.objects.select_related('subscription').filter(id=self.request.user.id)
 
 class UserDetailView(generics.RetrieveUpdateDestroyAPIView):
     queryset = User.objects.all()

@@ -28,6 +28,11 @@ class UserRegistrationSerializer(serializers.ModelSerializer):
         return user
 
 class UserSerializer(serializers.ModelSerializer):
+    # Subscription rollup fields for admin views and user management
+    subscription_status = serializers.SerializerMethodField()
+    subscription_active = serializers.SerializerMethodField()
+    subscription_renews_on = serializers.SerializerMethodField()
+
     class Meta:
         model = User
         fields = [
@@ -36,9 +41,24 @@ class UserSerializer(serializers.ModelSerializer):
             'email_notifications', 'new_listings_notifications', 
             'price_drop_notifications', 'preferred_min_price', 
             'preferred_max_price', 'preferred_area_codes',
+            # Subscription rollup fields
+            'subscription_status', 'subscription_active', 'subscription_renews_on',
             'created_at', 'updated_at'
         ]
         read_only_fields = ['id', 'created_at', 'updated_at']
+
+    def get_subscription_status(self, obj):
+        subscription = getattr(obj, 'subscription', None)
+        return getattr(subscription, 'status', None) if subscription else None
+
+    def get_subscription_active(self, obj):
+        subscription = getattr(obj, 'subscription', None)
+        return bool(getattr(subscription, 'is_active', False)) if subscription else False
+
+    def get_subscription_renews_on(self, obj):
+        subscription = getattr(obj, 'subscription', None)
+        period_end = getattr(subscription, 'current_period_end', None) if subscription else None
+        return period_end
 
 class UserProfileUpdateSerializer(serializers.ModelSerializer):
     class Meta:

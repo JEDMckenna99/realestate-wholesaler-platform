@@ -36,6 +36,10 @@ interface User {
   phone_number?: string;
   company_name?: string;
   bio?: string;
+  // subscription rollups from backend
+  subscription_status?: string | null;
+  subscription_active?: boolean;
+  subscription_renews_on?: string | null;
 }
 
 interface Listing {
@@ -811,6 +815,12 @@ const AdminDashboard: React.FC = () => {
                           Status
                         </th>
                         <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                          Subscription
+                        </th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                          Renews
+                        </th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                           Verified
                         </th>
                         <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
@@ -866,6 +876,18 @@ const AdminDashboard: React.FC = () => {
                                )}
                              </span>
                            </td>
+                          <td className="px-6 py-4 whitespace-nowrap">
+                            <span className={`inline-flex px-2 py-1 text-xs font-medium rounded-full ${
+                              user.subscription_active
+                                ? 'bg-emerald-100 text-emerald-800'
+                                : 'bg-orange-100 text-orange-800'
+                            }`}>
+                              {user.subscription_active ? 'Paid' : (user.subscription_status ? user.subscription_status.replace('_',' ') : 'Unpaid')}
+                            </span>
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {user.subscription_renews_on ? new Date(user.subscription_renews_on).toLocaleDateString() : '—'}
+                          </td>
                           <td className="px-6 py-4 whitespace-nowrap">
                                                          <span className={`inline-flex px-2 py-1 text-xs font-medium rounded-full ${
                                user.is_verified 
