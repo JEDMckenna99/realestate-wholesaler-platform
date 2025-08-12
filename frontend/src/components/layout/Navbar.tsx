@@ -21,12 +21,14 @@ const Navbar: React.FC = () => {
   const navLinks = [
     { name: 'Properties', href: '/', current: location.pathname === '/' },
     { name: 'About', href: '/about', current: location.pathname === '/about' },
+    { name: 'Pricing', href: '/pricing', current: location.pathname === '/pricing' },
     { name: 'Contact', href: '/contact', current: location.pathname === '/contact' },
   ];
 
   const userNavLinks = isAuthenticated ? [
     { name: 'Dashboard', href: '/dashboard' },
     { name: 'Profile', href: '/profile' },
+    { name: 'Subscription', href: '/subscription' },
     ...(user?.role === 'wholesaler' ? [{ name: 'My Listings', href: '/my-listings' }] : []),
   ] : [];
 

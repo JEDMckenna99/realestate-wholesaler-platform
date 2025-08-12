@@ -6,6 +6,10 @@ import Navbar from './components/layout/Navbar';
 import Footer from './components/layout/Footer';
 import HomePage from './pages/HomePage';
 import AboutPage from './pages/AboutPage';
+import PricingPage from './pages/PricingPage';
+import SubscriptionSuccessPage from './pages/SubscriptionSuccessPage';
+import SubscriptionCanceledPage from './pages/SubscriptionCanceledPage';
+import SubscriptionManagementPage from './pages/SubscriptionManagementPage';
 import LoginPage from './pages/auth/LoginPage';
 import RegisterPage from './pages/auth/RegisterPage';
 import DashboardPage from './pages/DashboardPage';
@@ -28,9 +32,19 @@ const App: React.FC = () => {
               {/* Public routes */}
               <Route path="/" element={<HomePage />} />
               <Route path="/about" element={<AboutPage />} />
+              <Route path="/pricing" element={<PricingPage />} />
               <Route path="/login" element={<LoginPage />} />
               <Route path="/register" element={<RegisterPage />} />
               <Route path="/listings/:id" element={<ListingDetailPage />} />
+              
+              {/* Subscription routes */}
+              <Route path="/subscription/success" element={<SubscriptionSuccessPage />} />
+              <Route path="/subscription/canceled" element={<SubscriptionCanceledPage />} />
+              <Route path="/subscription" element={
+                <ProtectedRoute>
+                  <SubscriptionManagementPage />
+                </ProtectedRoute>
+              } />
               
               {/* Protected routes */}
               <Route path="/dashboard" element={

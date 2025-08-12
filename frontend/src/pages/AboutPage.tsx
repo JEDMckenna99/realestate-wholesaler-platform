@@ -26,7 +26,7 @@ const AboutPage: React.FC = () => {
       name: "John Smith",
       role: "CEO & Founder",
       bio: "With over 15 years in real estate investment, John founded REI Central to bridge the gap between wholesalers and investors. He's personally closed over $50M in real estate transactions.",
-      image: "/api/placeholder/300/300",
+      image: "/images/team-placeholder.svg",
       linkedin: "https://linkedin.com/in/johnsmith",
       email: "john@reicentral.com"
     },
@@ -34,7 +34,7 @@ const AboutPage: React.FC = () => {
       name: "Sarah Johnson",
       role: "Head of Operations",
       bio: "Sarah brings 10+ years of operations experience from Fortune 500 companies. She ensures our platform runs smoothly and efficiently for all users.",
-      image: "/api/placeholder/300/300",
+      image: "/images/team-placeholder.svg",
       linkedin: "https://linkedin.com/in/sarahjohnson",
       email: "sarah@reicentral.com"
     },
@@ -42,7 +42,7 @@ const AboutPage: React.FC = () => {
       name: "Mike Rodriguez",
       role: "Chief Technology Officer",
       bio: "A seasoned tech leader with expertise in fintech and proptech. Mike leads our technology vision and ensures our platform stays cutting-edge.",
-      image: "/api/placeholder/300/300",
+      image: "/images/team-placeholder.svg",
       linkedin: "https://linkedin.com/in/mikerodriguez",
       email: "mike@reicentral.com"
     },
@@ -50,7 +50,7 @@ const AboutPage: React.FC = () => {
       name: "Lisa Chen",
       role: "Head of Investor Relations",
       bio: "Lisa has helped connect investors with over $100M in real estate opportunities. She understands what investors need to make confident decisions.",
-      image: "/api/placeholder/300/300",
+      image: "/images/team-placeholder.svg",
       linkedin: "https://linkedin.com/in/lisachen",
       email: "lisa@reicentral.com"
     }

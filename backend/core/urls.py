@@ -80,6 +80,7 @@ urlpatterns = [
     path('api/auth/', include('users.urls')),
     path('api/listings/', include('listings.urls')),
     path('api/notifications/', include('notifications.urls')),
+    path('api/subscriptions/', include('subscriptions.urls')),
     # Serve manifest.json
     path('manifest.json', serve_manifest, name='manifest'),
     # Serve placeholder house image

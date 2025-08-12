@@ -30,6 +30,7 @@ INSTALLED_APPS = [
     'users',
     'listings',
     'notifications',
+    'subscriptions',
 ]
 
 MIDDLEWARE = [
@@ -198,6 +199,14 @@ EMAIL_HOST_PASSWORD = SENDGRID_API_KEY
 EMAIL_PORT = 587
 EMAIL_USE_TLS = True
 DEFAULT_FROM_EMAIL = config('EMAIL_FROM', default='noreply@realestate.com')
+
+# Stripe settings
+STRIPE_PUBLISHABLE_KEY = config('STRIPE_PUBLISHABLE_KEY', default='')
+STRIPE_SECRET_KEY = config('STRIPE_SECRET_KEY', default='')
+STRIPE_WEBHOOK_SECRET = config('STRIPE_WEBHOOK_SECRET', default='')
+
+# Frontend URL for redirects
+FRONTEND_URL = config('FRONTEND_URL', default='http://localhost:3000')
 
 # Security settings for production
 if not DEBUG:
