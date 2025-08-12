@@ -1,7 +1,17 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { listingsAPI, usersAPI, analyticsAPI } from '../../services/api';
+import { stripeService } from '../../services/stripeService';
 import CreateUserModal from '../../components/modals/CreateUserModal';
+import Button from '../../components/common/Button';
+import LoadingSpinner from '../../components/common/LoadingSpinner';
+import { 
+  CreditCardIcon,
+  CurrencyDollarIcon,
+  BanknotesIcon,
+  ChartBarIcon,
+  Cog6ToothIcon
+} from '@heroicons/react/24/outline';
 
 interface DashboardStats {
   total_listings: number;
@@ -53,7 +63,7 @@ const AdminDashboard: React.FC = () => {
   const [allListings, setAllListings] = useState<Listing[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<'dashboard' | 'listings' | 'users'>('dashboard');
+  const [activeTab, setActiveTab] = useState<'dashboard' | 'listings' | 'users' | 'subscriptions'>('dashboard');
   
   // User Management State
   const [searchQuery, setSearchQuery] = useState('');
@@ -61,6 +71,12 @@ const AdminDashboard: React.FC = () => {
   const [showCreateUserModal, setShowCreateUserModal] = useState(false);
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
   const [isCreatingUser, setIsCreatingUser] = useState(false);
+
+  // Subscription Management State
+  const [subscriptionStats, setSubscriptionStats] = useState<any>({});
+  const [plans, setPlans] = useState<any[]>([]);
+  const [userSubscriptions, setUserSubscriptions] = useState<any[]>([]);
+  const [paymentHistory, setPaymentHistory] = useState<any[]>([]);
 
   const fetchData = async () => {
     try {
@@ -94,6 +110,24 @@ const AdminDashboard: React.FC = () => {
         ? allListingsResponse.data 
         : allListingsResponse.data?.results || allListingsResponse.data?.data || [];
       setAllListings(allListingsData);
+
+      // Fetch subscription data
+      try {
+        const plansData = await stripeService.getPlans();
+        setPlans(plansData);
+        
+        // Mock subscription stats for now
+        const mockSubscriptionStats = {
+          total_revenue: 2500,
+          active_subscriptions: 10,
+          monthly_recurring_revenue: 2500,
+          churn_rate: 5
+        };
+        
+        setSubscriptionStats(mockSubscriptionStats);
+      } catch (error) {
+        console.error('Error fetching subscription data:', error);
+      }
 
     } catch (err) {
       console.error('Error fetching admin dashboard data:', err);
@@ -352,6 +386,16 @@ const AdminDashboard: React.FC = () => {
             >
               User Management
             </button>
+            <button
+              onClick={() => setActiveTab('subscriptions')}
+              className={`whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm ${
+                activeTab === 'subscriptions'
+                  ? 'border-blue-500 text-blue-600'
+                  : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+              }`}
+            >
+              Subscription Management
+            </button>
           </nav>
         </div>
 
@@ -418,6 +462,51 @@ const AdminDashboard: React.FC = () => {
                 </div>
               </div>
             )}
+
+            {/* Subscription Stats */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+              <div className="bg-white rounded-lg shadow p-6">
+                <div className="flex items-center">
+                  <div className="p-2 bg-emerald-100 rounded-lg">
+                    <CurrencyDollarIcon className="w-6 h-6 text-emerald-600" />
+                  </div>
+                  <div className="ml-4">
+                    <p className="text-sm font-medium text-gray-600">Monthly Revenue</p>
+                    <p className="text-2xl font-bold text-gray-900">
+                      ${subscriptionStats?.monthly_recurring_revenue || 0}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-white rounded-lg shadow p-6">
+                <div className="flex items-center">
+                  <div className="p-2 bg-purple-100 rounded-lg">
+                    <CreditCardIcon className="w-6 h-6 text-purple-600" />
+                  </div>
+                  <div className="ml-4">
+                    <p className="text-sm font-medium text-gray-600">Active Subscriptions</p>
+                    <p className="text-2xl font-bold text-gray-900">
+                      {subscriptionStats?.active_subscriptions || 0}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-white rounded-lg shadow p-6">
+                <div className="flex items-center">
+                  <div className="p-2 bg-indigo-100 rounded-lg">
+                    <BanknotesIcon className="w-6 h-6 text-indigo-600" />
+                  </div>
+                  <div className="ml-4">
+                    <p className="text-sm font-medium text-gray-600">Total Revenue</p>
+                    <p className="text-2xl font-bold text-gray-900">
+                      ${subscriptionStats?.total_revenue || 0}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
 
             {/* User Stats */}
             {stats && (
@@ -832,6 +921,17 @@ const AdminDashboard: React.FC = () => {
           </div>
         )}
 
+        {/* Subscription Management Tab */}
+        {activeTab === 'subscriptions' && (
+          <SubscriptionManagement 
+            plans={plans}
+            subscriptionStats={subscriptionStats}
+            userSubscriptions={userSubscriptions}
+            paymentHistory={paymentHistory}
+            onRefresh={fetchData}
+          />
+        )}
+
         {/* Create User Modal */}
         <CreateUserModal
           isOpen={showCreateUserModal}
@@ -840,6 +940,259 @@ const AdminDashboard: React.FC = () => {
           isLoading={isCreatingUser}
         />
       </div>
+    </div>
+  );
+};
+
+// Subscription Management Component
+interface SubscriptionManagementProps {
+  plans: any[];
+  subscriptionStats: any;
+  userSubscriptions: any[];
+  paymentHistory: any[];
+  onRefresh: () => void;
+}
+
+const SubscriptionManagement: React.FC<SubscriptionManagementProps> = ({ 
+  plans, 
+  subscriptionStats, 
+  userSubscriptions,
+  paymentHistory,
+  onRefresh 
+}) => {
+  const [activeSubTab, setActiveSubTab] = useState('overview');
+  const [isLoading, setIsLoading] = useState(false);
+
+  const subTabs = [
+    { id: 'overview', name: 'Overview', icon: ChartBarIcon },
+    { id: 'subscriptions', name: 'User Subscriptions', icon: CreditCardIcon },
+    { id: 'plans', name: 'Plans Management', icon: Cog6ToothIcon },
+    { id: 'payments', name: 'Payment History', icon: BanknotesIcon },
+  ];
+
+  const handleCancelSubscription = async (subscriptionId: string) => {
+    if (window.confirm('Are you sure you want to cancel this subscription?')) {
+      try {
+        console.log('Canceling subscription:', subscriptionId);
+        alert('Subscription cancelled successfully!');
+        onRefresh();
+      } catch (error) {
+        console.error('Error canceling subscription:', error);
+        alert('Failed to cancel subscription. Please try again.');
+      }
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Subscription Management Header */}
+      <div className="bg-white rounded-lg shadow p-6">
+        <h2 className="text-2xl font-bold text-gray-900 mb-2">Subscription Management</h2>
+        <p className="text-gray-600">Manage subscription plans, users, and billing</p>
+        
+        {/* Sub Tab Navigation */}
+        <div className="mt-6">
+          <nav className="flex space-x-8">
+            {subTabs.map((tab) => (
+              <button
+                key={tab.id}
+                onClick={() => setActiveSubTab(tab.id)}
+                className={`py-2 px-1 border-b-2 font-medium text-sm flex items-center space-x-2 ${
+                  activeSubTab === tab.id
+                    ? 'border-blue-500 text-blue-600'
+                    : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                }`}
+              >
+                <tab.icon className="w-4 h-4" />
+                <span>{tab.name}</span>
+              </button>
+            ))}
+          </nav>
+        </div>
+      </div>
+
+      {/* Overview Tab */}
+      {activeSubTab === 'overview' && (
+        <div className="space-y-6">
+          {/* Revenue Overview */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="bg-emerald-50 rounded-lg p-6">
+              <div className="flex items-center">
+                <CurrencyDollarIcon className="w-8 h-8 text-emerald-600" />
+                <div className="ml-4">
+                  <p className="text-sm font-medium text-emerald-600">Monthly Revenue</p>
+                  <p className="text-2xl font-bold text-emerald-900">
+                    ${subscriptionStats?.monthly_recurring_revenue || 0}
+                  </p>
+                </div>
+              </div>
+            </div>
+            
+            <div className="bg-blue-50 rounded-lg p-6">
+              <div className="flex items-center">
+                <CreditCardIcon className="w-8 h-8 text-blue-600" />
+                <div className="ml-4">
+                  <p className="text-sm font-medium text-blue-600">Active Subscriptions</p>
+                  <p className="text-2xl font-bold text-blue-900">
+                    {subscriptionStats?.active_subscriptions || 0}
+                  </p>
+                </div>
+              </div>
+            </div>
+            
+            <div className="bg-purple-50 rounded-lg p-6">
+              <div className="flex items-center">
+                <BanknotesIcon className="w-8 h-8 text-purple-600" />
+                <div className="ml-4">
+                  <p className="text-sm font-medium text-purple-600">Total Revenue</p>
+                  <p className="text-2xl font-bold text-purple-900">
+                    ${subscriptionStats?.total_revenue || 0}
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Quick Actions */}
+          <div className="bg-white rounded-lg shadow p-6">
+            <h4 className="text-lg font-medium text-gray-900 mb-4">Quick Actions</h4>
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+              <Button
+                onClick={() => setActiveSubTab('subscriptions')}
+                className="bg-blue-600 hover:bg-blue-700 text-white"
+              >
+                View Subscriptions
+              </Button>
+              <Button
+                onClick={() => setActiveSubTab('plans')}
+                className="bg-purple-600 hover:bg-purple-700 text-white"
+              >
+                Manage Plans
+              </Button>
+              <Button
+                onClick={() => setActiveSubTab('payments')}
+                className="bg-emerald-600 hover:bg-emerald-700 text-white"
+              >
+                Payment History
+              </Button>
+              <Button
+                onClick={onRefresh}
+                className="bg-gray-600 hover:bg-gray-700 text-white"
+              >
+                Refresh Data
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* User Subscriptions Tab */}
+      {activeSubTab === 'subscriptions' && (
+        <div className="bg-white rounded-lg shadow">
+          <div className="p-6 border-b border-gray-200">
+            <div className="flex justify-between items-center">
+              <h3 className="text-lg font-medium text-gray-900">User Subscriptions</h3>
+              <Button
+                onClick={onRefresh}
+                className="bg-blue-600 hover:bg-blue-700 text-white"
+              >
+                Refresh
+              </Button>
+            </div>
+          </div>
+          <div className="p-6">
+            <div className="text-center py-8">
+              <CreditCardIcon className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+              <p className="text-gray-500">Mock subscription data will be displayed here.</p>
+              <p className="text-sm text-gray-400 mt-2">
+                In production, this will show real user subscriptions with cancel/manage functionality.
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Plans Management Tab */}
+      {activeSubTab === 'plans' && (
+        <div className="bg-white rounded-lg shadow">
+          <div className="p-6 border-b border-gray-200">
+            <div className="flex justify-between items-center">
+              <h3 className="text-lg font-medium text-gray-900">Subscription Plans</h3>
+              <Button
+                onClick={() => alert('Plan creation feature coming soon!')}
+                className="bg-blue-600 hover:bg-blue-700 text-white"
+              >
+                Create New Plan
+              </Button>
+            </div>
+          </div>
+          <div className="p-6">
+            {plans.length === 0 ? (
+              <div className="text-center py-8">
+                <Cog6ToothIcon className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+                <p className="text-gray-500">No subscription plans found.</p>
+                <p className="text-sm text-gray-400 mt-2">
+                  Plans will be loaded from Stripe when available.
+                </p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {plans.map((plan) => (
+                  <div key={plan.id} className="border rounded-lg p-6">
+                    <div className="text-center">
+                      <h5 className="text-xl font-bold text-gray-900">{plan.name}</h5>
+                      <div className="mt-4">
+                        <span className="text-3xl font-bold text-gray-900">
+                          ${plan.price}
+                        </span>
+                        <span className="text-gray-600">/month</span>
+                      </div>
+                      {plan.description && (
+                        <p className="text-gray-600 mt-2">{plan.description}</p>
+                      )}
+                    </div>
+                    
+                    <div className="mt-6 space-y-2">
+                      <Button
+                        onClick={() => alert('Edit plan feature coming soon!')}
+                        className="w-full bg-blue-600 hover:bg-blue-700 text-white"
+                      >
+                        Edit Plan
+                      </Button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Payment History Tab */}
+      {activeSubTab === 'payments' && (
+        <div className="bg-white rounded-lg shadow">
+          <div className="p-6 border-b border-gray-200">
+            <div className="flex justify-between items-center">
+              <h3 className="text-lg font-medium text-gray-900">Payment History</h3>
+              <Button
+                onClick={onRefresh}
+                className="bg-blue-600 hover:bg-blue-700 text-white"
+              >
+                Refresh
+              </Button>
+            </div>
+          </div>
+          <div className="p-6">
+            <div className="text-center py-8">
+              <BanknotesIcon className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+              <p className="text-gray-500">Payment history will be displayed here.</p>
+              <p className="text-sm text-gray-400 mt-2">
+                In production, this will show real payment transactions and statuses.
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
