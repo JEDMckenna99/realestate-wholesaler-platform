@@ -786,36 +786,7 @@ const SubscriptionManagement: React.FC<SubscriptionManagementProps> = ({
               </div>
             </div>
 
-            {/* Quick Actions */}
-            <div className="border rounded-lg p-6">
-              <h4 className="text-lg font-medium text-gray-900 mb-4">Quick Actions</h4>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                <Button
-                  onClick={() => setActiveTab('subscriptions')}
-                  className="bg-blue-600 hover:bg-blue-700 text-white"
-                >
-                  View Subscriptions
-                </Button>
-                <Button
-                  onClick={() => setActiveTab('plans')}
-                  className="bg-purple-600 hover:bg-purple-700 text-white"
-                >
-                  Manage Plans
-                </Button>
-                <Button
-                  onClick={() => setActiveTab('payments')}
-                  className="bg-emerald-600 hover:bg-emerald-700 text-white"
-                >
-                  Payment History
-                </Button>
-                <Button
-                  onClick={onRefresh}
-                  className="bg-gray-600 hover:bg-gray-700 text-white"
-                >
-                  Refresh Data
-                </Button>
-              </div>
-            </div>
+            {/* Quick Actions removed per request */}
           </div>
         )}
 

@@ -8,10 +8,11 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 from django.utils.decorators import method_decorator
 import stripe
+from django.db.models import Sum
 import json
 import logging
 
-from .models import SubscriptionPlan, Subscription, WebhookEvent
+from .models import SubscriptionPlan, Subscription, WebhookEvent, PaymentHistory
 from .stripe_service import StripeService
 from .serializers import SubscriptionPlanSerializer, SubscriptionSerializer
 
@@ -27,6 +28,80 @@ def subscription_plans(request):
     plans = SubscriptionPlan.objects.filter(is_active=True)
     serializer = SubscriptionPlanSerializer(plans, many=True)
     return Response(serializer.data)
+
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def create_plan(request):
+    """Create a new subscription plan (admin only). Also creates Stripe product/price."""
+    if not request.user.is_admin:
+        return Response({'error': 'Permission denied'}, status=status.HTTP_403_FORBIDDEN)
+    try:
+        name = request.data.get('name')
+        description = request.data.get('description', '')
+        price = request.data.get('price')
+        billing_period = request.data.get('billing_period', 'monthly')
+        features = request.data.get('features', [])
+
+        if not name or not price:
+            return Response({'error': 'name and price are required'}, status=status.HTTP_400_BAD_REQUEST)
+
+        # Create product and price in Stripe
+        product = stripe.Product.create(name=name, description=description)
+        stripe_price = stripe.Price.create(
+            unit_amount=int(float(price) * 100),
+            currency='usd',
+            recurring={'interval': 'month' if billing_period == 'monthly' else 'year'},
+            product=product.id,
+        )
+
+        plan = SubscriptionPlan.objects.create(
+            name=name,
+            description=description,
+            price=price,
+            billing_period=billing_period,
+            stripe_price_id=stripe_price.id,
+            stripe_product_id=product.id,
+            features=features,
+            is_active=True,
+        )
+        return Response(SubscriptionPlanSerializer(plan).data, status=status.HTTP_201_CREATED)
+    except Exception as e:
+        logger.error(f"Error creating plan: {e}")
+        return Response({'error': 'Failed to create plan'}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+
+@api_view(['PATCH'])
+@permission_classes([IsAuthenticated])
+def update_plan(request, plan_id):
+    """Update an existing plan (admin only). Optionally update Stripe product/price where applicable."""
+    if not request.user.is_admin:
+        return Response({'error': 'Permission denied'}, status=status.HTTP_403_FORBIDDEN)
+    try:
+        plan = SubscriptionPlan.objects.get(id=plan_id)
+        name = request.data.get('name')
+        description = request.data.get('description')
+        is_active = request.data.get('is_active')
+
+        if name or description:
+            try:
+                stripe.Product.modify(plan.stripe_product_id, name=name or plan.name, description=description or plan.description)
+            except Exception:
+                pass
+
+        if is_active is not None:
+            plan.is_active = bool(is_active)
+        if name:
+            plan.name = name
+        if description:
+            plan.description = description
+        plan.save()
+        return Response(SubscriptionPlanSerializer(plan).data)
+    except SubscriptionPlan.DoesNotExist:
+        return Response({'error': 'Plan not found'}, status=status.HTTP_404_NOT_FOUND)
+    except Exception as e:
+        logger.error(f"Error updating plan: {e}")
+        return Response({'error': 'Failed to update plan'}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 
 @api_view(['GET'])
@@ -284,3 +359,29 @@ def stripe_config(request):
     return Response({
         'publishable_key': getattr(settings, 'STRIPE_PUBLISHABLE_KEY', '')
     })
+
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def admin_subscription_stats(request):
+    """Accurate subscription metrics for admin dashboard Subscription tab."""
+    if not request.user.is_admin:
+        return Response({'error': 'Permission denied'}, status=status.HTTP_403_FORBIDDEN)
+    try:
+        active_statuses = ['active', 'trialing']
+        active_subscriptions = Subscription.objects.filter(status__in=active_statuses).count()
+
+        monthly_sum = Subscription.objects.filter(status__in=active_statuses, plan__billing_period='monthly').aggregate(total=Sum('plan__price'))['total'] or 0
+        yearly_sum = Subscription.objects.filter(status__in=active_statuses, plan__billing_period='yearly').aggregate(total=Sum('plan__price'))['total'] or 0
+        mrr = float(monthly_sum) + (float(yearly_sum) / 12.0 if yearly_sum else 0.0)
+
+        total_revenue = float(PaymentHistory.objects.filter(status='succeeded').aggregate(total=Sum('amount'))['total'] or 0)
+
+        return Response({
+            'active_subscriptions': active_subscriptions,
+            'monthly_recurring_revenue': round(mrr, 2),
+            'total_revenue': round(total_revenue, 2),
+        })
+    except Exception as e:
+        logger.error(f"Error computing admin subscription stats: {e}")
+        return Response({'error': 'Failed to compute stats'}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)

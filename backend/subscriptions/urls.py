@@ -4,6 +4,8 @@ from . import views
 urlpatterns = [
     # Subscription plans
     path('plans/', views.subscription_plans, name='subscription_plans'),
+    path('plans/create/', views.create_plan, name='create_plan'),
+    path('plans/<int:plan_id>/update/', views.update_plan, name='update_plan'),
     
     # User subscription management
     path('user/', views.user_subscription, name='user_subscription'),
@@ -15,6 +17,7 @@ urlpatterns = [
     
     # Stripe configuration
     path('config/', views.stripe_config, name='stripe_config'),
+    path('admin/stats/', views.admin_subscription_stats, name='admin_subscription_stats'),
     
     # Webhook endpoint
     path('webhook/', views.stripe_webhook, name='stripe_webhook'),
