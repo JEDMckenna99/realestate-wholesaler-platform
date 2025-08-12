@@ -20,7 +20,7 @@ interface User {
   last_name: string;
   role: string;
   is_active: boolean;
-  is_verified: boolean;
+  is_verified?: boolean; // Optional until database migration
   date_joined: string;
   phone_number?: string;
   company_name?: string;
@@ -208,8 +208,8 @@ const AdminDashboard: React.FC = () => {
         first_name: firstName,
         last_name: lastName,
         role,
-        is_active: true,
-        is_verified: false
+        is_active: true
+        // is_verified: false  // Temporarily disabled until database migration
       });
       
       await fetchData(); // Refresh data
@@ -241,7 +241,7 @@ const AdminDashboard: React.FC = () => {
       alert(`User ${!currentVerified ? 'verified' : 'unverified'} successfully!`);
     } catch (error: any) {
       console.error('Error updating user verification:', error);
-      alert(error.response?.data?.detail || 'Failed to update user verification');
+      alert(error.response?.data?.detail || 'Failed to update user verification. This feature requires a database update.');
     }
   };
 
@@ -752,7 +752,7 @@ const AdminDashboard: React.FC = () => {
                                 ? 'bg-blue-100 text-blue-800' 
                                 : 'bg-yellow-100 text-yellow-800'
                             }`}>
-                              {user.is_verified ? '✓ Verified' : '⏳ Unverified'}
+                              {user.is_verified ? '✓ Verified' : (user.is_verified === false ? '⏳ Unverified' : '❓ Unknown')}
                             </span>
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
@@ -761,7 +761,7 @@ const AdminDashboard: React.FC = () => {
                           <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                             <div className="flex justify-end space-x-2">
                               <button
-                                onClick={() => handleVerifyUser(user.id, user.is_verified)}
+                                onClick={() => handleVerifyUser(user.id, user.is_verified || false)}
                                 className={`px-2 py-1 text-xs rounded ${
                                   user.is_verified
                                     ? 'bg-yellow-100 text-yellow-800 hover:bg-yellow-200'
