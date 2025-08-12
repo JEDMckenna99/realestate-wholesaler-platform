@@ -1,5 +1,5 @@
 from django.db import models
-from django.contrib.auth.models import User
+from django.conf import settings
 from django.utils import timezone
 
 
@@ -35,7 +35,7 @@ class Subscription(models.Model):
         ('trialing', 'Trialing'),
     ]
 
-    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='subscription')
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='subscription')
     plan = models.ForeignKey(SubscriptionPlan, on_delete=models.CASCADE)
     stripe_subscription_id = models.CharField(max_length=100, unique=True)
     stripe_customer_id = models.CharField(max_length=100)
