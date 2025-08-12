@@ -237,7 +237,11 @@ const AdminDashboard: React.FC = () => {
 
   const handleToggleUserStatus = async (userId: number, currentStatus: boolean) => {
     try {
-      await usersAPI.updateUser(userId, { is_active: !currentStatus });
+      console.log('Toggle user status - userId:', userId, 'currentStatus:', currentStatus, 'newStatus:', !currentStatus);
+      
+      const response = await usersAPI.updateUser(userId, { is_active: !currentStatus });
+      console.log('Update user response:', response);
+      
       await fetchData(); // Refresh data
       
       if (!currentStatus) {
@@ -247,7 +251,8 @@ const AdminDashboard: React.FC = () => {
       }
     } catch (error: any) {
       console.error('Error updating user status:', error);
-      alert(error.response?.data?.detail || 'Failed to update user status');
+      console.error('Error details:', error.response?.data);
+      alert(error.response?.data?.detail || error.response?.data?.message || 'Failed to update user status');
     }
   };
 
@@ -809,7 +814,7 @@ const AdminDashboard: React.FC = () => {
                                  }`}
                                  title={user.is_active ? 'Deactivate user - removes access but keeps data' : 'Activate user - restores full access'}
                                >
-                                 {user.is_active ? '🔒 Deactivate' : '🔓 Activate'}
+                                 {user.is_active ? 'Deactivate' : 'Activate'}
                                </button>
                               <button
                                 onClick={() => handleDeleteUser(user.id, user.username)}
