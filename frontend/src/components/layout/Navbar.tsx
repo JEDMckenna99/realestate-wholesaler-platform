@@ -18,7 +18,11 @@ const Navbar: React.FC = () => {
     setIsUserMenuOpen(false);
   };
 
-  const navLinks = [
+  // Different nav links for authenticated vs non-authenticated users
+  const navLinks = isAuthenticated ? [
+    { name: 'Properties', href: '/', current: location.pathname === '/' },
+    { name: 'Dashboard', href: '/dashboard', current: location.pathname === '/dashboard' },
+  ] : [
     { name: 'Properties', href: '/', current: location.pathname === '/' },
     { name: 'About', href: '/about', current: location.pathname === '/about' },
     { name: 'Pricing', href: '/pricing', current: location.pathname === '/pricing' },
@@ -26,7 +30,6 @@ const Navbar: React.FC = () => {
   ];
 
   const userNavLinks = isAuthenticated ? [
-    { name: 'Dashboard', href: '/dashboard' },
     { name: 'Profile', href: '/profile' },
     { name: 'Subscription', href: '/subscription' },
     ...(user?.role === 'wholesaler' ? [{ name: 'My Listings', href: '/my-listings' }] : []),
