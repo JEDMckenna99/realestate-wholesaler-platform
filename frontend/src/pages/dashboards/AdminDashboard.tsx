@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { listingsAPI, usersAPI, analyticsAPI } from '../../services/api';
+import api, { listingsAPI, usersAPI, analyticsAPI } from '../../services/api';
 import { stripeService } from '../../services/stripeService';
 import CreateUserModal from '../../components/modals/CreateUserModal';
 import Button from '../../components/common/Button';
@@ -86,6 +86,15 @@ const AdminDashboard: React.FC = () => {
   const [userSubscriptions, setUserSubscriptions] = useState<any[]>([]);
   const [paymentHistory, setPaymentHistory] = useState<any[]>([]);
 
+  const fetchAdminSubscriptionStats = async () => {
+    try {
+      const res = await api.get('/subscriptions/admin/stats/');
+      setSubscriptionStats(res.data || {});
+    } catch (e) {
+      console.error('Error fetching admin subscription stats:', e);
+    }
+  };
+
   const fetchData = async () => {
     try {
       setIsLoading(true);
@@ -148,6 +157,13 @@ const AdminDashboard: React.FC = () => {
   useEffect(() => {
     fetchData();
   }, []);
+
+  useEffect(() => {
+    // Keep subscription metrics fresh on dashboard tab
+    if (activeTab === 'dashboard' || activeTab === 'subscriptions') {
+      fetchAdminSubscriptionStats();
+    }
+  }, [activeTab]);
 
   const handleApproveListing = async (listingId: number, status: string) => {
     console.log(`Attempting to ${status} listing ${listingId}`);
