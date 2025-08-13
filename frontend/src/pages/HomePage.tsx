@@ -321,7 +321,7 @@ const HomePage: React.FC = () => {
                             handleInputChange('area_code', '');
                           }
                         }}
-                        className="pl-12 h-12"
+                        className="pl-14 h-12"
                       />
                     </div>
                   </div>
