@@ -299,49 +299,48 @@ const HomePage: React.FC = () => {
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
             <form onSubmit={handleSearch}>
               <div className="flex flex-col space-y-4">
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                  <div className="md:col-span-2">
+                <div className="flex gap-4">
+                  <div className="flex-1">
                     <div className="relative">
-                      <MagnifyingGlassIcon className="absolute left-3 top-3 h-5 w-5 text-gray-400 z-10" />
+                      <MagnifyingGlassIcon className="absolute left-4 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400 z-10" />
                       <Input
                         type="text"
-                        placeholder="Search properties..."
-                        value={searchParams.keyword}
-                        onChange={(e) => handleInputChange('keyword', e.target.value)}
-                        className="pl-10"
+                        placeholder="Search properties, address, area/ZIP code..."
+                        value={`${searchParams.keyword}${searchParams.keyword && searchParams.area_code ? ' ' : ''}${searchParams.area_code}`}
+                        onChange={(e) => {
+                          const value = e.target.value;
+                          // Simple logic: if it contains numbers, treat as area code, otherwise as keyword
+                          if (/\d/.test(value)) {
+                            const parts = value.split(' ');
+                            const areaCode = parts.find(part => /\d/.test(part)) || '';
+                            const keyword = parts.filter(part => !/^\d+$/.test(part)).join(' ');
+                            handleInputChange('keyword', keyword);
+                            handleInputChange('area_code', areaCode);
+                          } else {
+                            handleInputChange('keyword', value);
+                            handleInputChange('area_code', '');
+                          }
+                        }}
+                        className="pl-12 h-12"
                       />
                     </div>
                   </div>
-                  <div>
-                    <div className="relative">
-                      <MapPinIcon className="absolute left-3 top-3 h-5 w-5 text-gray-400 z-10" />
-                      <Input
-                        type="text"
-                        placeholder="Area/ZIP code"
-                        value={searchParams.area_code}
-                        onChange={(e) => handleInputChange('area_code', e.target.value)}
-                        className="pl-10"
-                      />
-                    </div>
-                  </div>
-                  <div className="flex space-x-2">
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={() => setShowFilters(!showFilters)}
-                      className="flex items-center"
-                    >
-                      <AdjustmentsHorizontalIcon className="w-4 h-4 mr-2" />
-                      Filters
-                    </Button>
-                    <Button
-                      type="submit"
-                      variant="primary"
-                      className="flex-1"
-                    >
-                      Search
-                    </Button>
-                  </div>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => setShowFilters(!showFilters)}
+                    className="flex items-center h-12 px-4"
+                  >
+                    <AdjustmentsHorizontalIcon className="w-4 h-4 mr-2" />
+                    Filters
+                  </Button>
+                  <Button
+                    type="submit"
+                    variant="primary"
+                    className="h-12 px-6"
+                  >
+                    Search
+                  </Button>
                 </div>
 
                 {/* Advanced Filters */}
