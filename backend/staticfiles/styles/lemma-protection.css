@@ -1,0 +1,138 @@
+/* Lemma Protection Styling */
+[data-lemma-protect] {
+    position: relative;
+    border: 2px solid #f0f0f0;
+    border-radius: 8px;
+    padding: 20px;
+    margin: 15px 0;
+    background: linear-gradient(135deg, #f8f9fa, #ffffff);
+}
+
+[data-lemma-protect]:before {
+    content: "🔒 Verified Humans Only";
+    position: absolute;
+    top: -12px;
+    left: 20px;
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    color: white;
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+    z-index: 1;
+}
+
+[data-lemma-protect="medium"]:before {
+    content: "🔒 Premium Content";
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+}
+
+[data-lemma-protect="high"]:before {
+    content: "🔒 VIP Access";
+    background: linear-gradient(135deg, #dc2626, #b91c1c);
+}
+
+[data-lemma-protect="critical"]:before {
+    content: "🔒 Maximum Security";
+    background: linear-gradient(135deg, #7c2d12, #92400e);
+}
+
+/* Hidden state for protected content */
+[data-lemma-protect].lemma-hidden {
+    display: none !important;
+}
+
+/* Verification overlay */
+.lemma-verification-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(255, 255, 255, 0.95);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    z-index: 1000;
+    border-radius: 8px;
+    backdrop-filter: blur(4px);
+}
+
+.lemma-verify-button {
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    color: white;
+    border: none;
+    padding: 16px 32px;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(99, 102, 241, 0.3);
+    transition: all 0.3s ease;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.lemma-verify-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 32px rgba(99, 102, 241, 0.4);
+}
+
+.lemma-verify-button:active {
+    transform: translateY(0);
+}
+
+/* Status indicator */
+.lemma-status {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: white;
+    padding: 12px 16px;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    font-size: 14px;
+    z-index: 10000;
+    border-left: 4px solid #10b981;
+    max-width: 300px;
+}
+
+/* REI Platform specific styling */
+.property-card [data-lemma-protect] {
+    margin: 12px 0 0 0;
+    padding: 12px;
+    border-radius: 6px;
+    border: 1px solid #e5e7eb;
+    background: linear-gradient(135deg, #fefefe, #f9fafb);
+}
+
+.property-card [data-lemma-protect]:before {
+    top: -8px;
+    left: 12px;
+    font-size: 10px;
+    padding: 2px 8px;
+}
+
+/* Dashboard protection styling */
+.dashboard [data-lemma-protect] {
+    border: 2px dashed #d1d5db;
+    background: linear-gradient(135deg, #f8fafc, #ffffff);
+}
+
+.dashboard [data-lemma-protect="critical"] {
+    border-color: #dc2626;
+    background: linear-gradient(135deg, #fef2f2, #ffffff);
+}
+
+.dashboard [data-lemma-protect="high"] {
+    border-color: #f59e0b;
+    background: linear-gradient(135deg, #fffbeb, #ffffff);
+}
+
+.dashboard [data-lemma-protect="medium"] {
+    border-color: #3b82f6;
+    background: linear-gradient(135deg, #eff6ff, #ffffff);
+}

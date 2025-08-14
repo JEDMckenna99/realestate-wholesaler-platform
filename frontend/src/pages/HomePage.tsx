@@ -567,19 +567,19 @@ const PropertyCard: React.FC<PropertyCardProps> = ({ listing, user, hasInterest,
 
           {/* Content */}
           <div className="p-4">
-            {/* Protected pricing information */}
-            <div className="property-card-price mb-2" data-lemma-protect="medium">
+            {/* Basic pricing - FREE for discovery/SEO */}
+            <div className="property-card-price mb-2">
               {formatPrice(listing.price)}
             </div>
             <h3 className="text-lg font-semibold text-rei-black mb-1 truncate">
               {listing.title}
             </h3>
-            {/* Protected address information */}
-            <p className="text-sm text-rei-text-gray mb-3 truncate" data-lemma-protect="high">
+            {/* Basic address - FREE for discovery */}
+            <p className="text-sm text-rei-text-gray mb-3 truncate">
               {listing.address}
             </p>
-            {/* Protected property details */}
-            <div className="flex items-center text-rei-text-gray text-sm" data-lemma-protect="low">
+            {/* Basic property details - FREE */}
+            <div className="flex items-center text-rei-text-gray text-sm">
               <HomeIcon className="w-4 h-4 mr-1 text-rei-gold" />
               <span>{listing.bedrooms} Beds</span>
               <span className="mx-2">•</span>
@@ -587,6 +587,43 @@ const PropertyCard: React.FC<PropertyCardProps> = ({ listing, user, hasInterest,
               <span className="mx-2">•</span>
               <span>{listing.square_footage} sqft</span>
             </div>
+            
+            {/* PREMIUM INVESTMENT ANALYSIS - PROTECTED */}
+            {listing.arv && (
+              <div className="mt-3 pt-3 border-t border-gray-200" data-lemma-protect="medium">
+                <h4 className="text-sm font-semibold text-rei-black mb-2">🔒 Investment Analysis</h4>
+                <div className="space-y-1 text-xs text-rei-text-gray">
+                  <div className="flex justify-between">
+                    <span>ARV:</span>
+                    <span className="font-semibold">{formatPrice(listing.arv)}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span>Repair Est:</span>
+                    <span className="font-semibold">{formatPrice(listing.repair_cost || 0)}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span>ROI:</span>
+                    <span className="font-semibold text-green-600">{listing.roi || 'N/A'}%</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span>Cash Flow:</span>
+                    <span className="font-semibold">${listing.monthly_cash_flow || 0}/mo</span>
+                  </div>
+                </div>
+              </div>
+            )}
+            
+            {/* SELLER CONTACT INFO - HIGH PROTECTION */}
+            {listing.seller_name && (
+              <div className="mt-3 pt-3 border-t border-gray-200" data-lemma-protect="high">
+                <h4 className="text-sm font-semibold text-rei-black mb-2">🔒 Seller Contact</h4>
+                <div className="text-xs text-rei-text-gray space-y-1">
+                  <p><strong>Contact:</strong> {listing.seller_name}</p>
+                  <p><strong>Phone:</strong> {listing.seller_phone}</p>
+                  <p><strong>Motivation:</strong> {listing.seller_motivation}</p>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </Link>

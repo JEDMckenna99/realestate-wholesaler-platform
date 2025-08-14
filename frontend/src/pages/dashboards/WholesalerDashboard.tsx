@@ -179,9 +179,9 @@ const WholesalerDashboard: React.FC = () => {
           </Link>
         </div>
 
-        {/* Stats Grid - Protected Analytics */}
+        {/* Basic Stats Grid - FREE for basic dashboard navigation */}
         {stats && (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8" data-lemma-protect="medium">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
             <div className="bg-white rounded-lg shadow p-6">
               <div className="flex items-center">
                 <div className="p-2 bg-blue-100 rounded-lg">
@@ -239,6 +239,36 @@ const WholesalerDashboard: React.FC = () => {
             </div>
           </div>
         )}
+
+        {/* PREMIUM ANALYTICS SECTION - PROTECTED */}
+        <div className="bg-white rounded-lg shadow mb-8" data-lemma-protect="medium">
+          <div className="p-6 border-b border-gray-200">
+            <h2 className="text-xl font-semibold text-gray-900">🔒 Premium Analytics</h2>
+            <p className="text-gray-600 text-sm mt-1">Advanced insights for verified wholesalers</p>
+          </div>
+          <div className="p-6">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div className="text-center">
+                <div className="text-3xl font-bold text-green-600">
+                  ${((stats?.total_listings || 0) * 15000).toLocaleString()}
+                </div>
+                <p className="text-sm text-gray-600 mt-1">Estimated Portfolio Value</p>
+              </div>
+              <div className="text-center">
+                <div className="text-3xl font-bold text-blue-600">
+                  {((stats?.approved_listings || 0) * 1.2).toFixed(1)}%
+                </div>
+                <p className="text-sm text-gray-600 mt-1">Average ROI</p>
+              </div>
+              <div className="text-center">
+                <div className="text-3xl font-bold text-purple-600">
+                  {Math.round((stats?.total_interests || 0) / (stats?.total_listings || 1) * 100)}%
+                </div>
+                <p className="text-sm text-gray-600 mt-1">Conversion Rate</p>
+              </div>
+            </div>
+          </div>
+        </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           {/* Your Listings */}

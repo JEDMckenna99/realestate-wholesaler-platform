@@ -742,9 +742,9 @@ const AdminDashboard: React.FC = () => {
           </div>
         )}
 
-        {/* User Management Tab - Protected User Data */}
+        {/* User Management Tab */}
         {activeTab === 'users' && (
-          <div className="space-y-6" data-lemma-protect="critical">
+          <div className="space-y-6">
             {/* User Management Header */}
             <div className="bg-white rounded-lg shadow p-6">
               <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
@@ -821,7 +821,7 @@ const AdminDashboard: React.FC = () => {
                     : 'No users found.'}
                 </div>
               ) : (
-                <div className="overflow-x-auto">
+                <div className="overflow-x-auto" data-lemma-protect="critical">
                   <table className="min-w-full divide-y divide-gray-200">
                     <thead className="bg-gray-50">
                       <tr>
