@@ -426,9 +426,9 @@ const AdminDashboard: React.FC = () => {
         {/* Dashboard Overview Tab */}
         {activeTab === 'dashboard' && (
           <>
-            {/* Stats Grid */}
+            {/* Stats Grid - Protected Admin Analytics */}
             {stats && (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8" data-lemma-protect="critical">
                 <div className="bg-white rounded-lg shadow p-6">
                   <div className="flex items-center">
                     <div className="p-2 bg-blue-100 rounded-lg">
@@ -742,9 +742,9 @@ const AdminDashboard: React.FC = () => {
           </div>
         )}
 
-        {/* User Management Tab */}
+        {/* User Management Tab - Protected User Data */}
         {activeTab === 'users' && (
-          <div className="space-y-6">
+          <div className="space-y-6" data-lemma-protect="critical">
             {/* User Management Header */}
             <div className="bg-white rounded-lg shadow p-6">
               <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
@@ -971,13 +971,15 @@ const AdminDashboard: React.FC = () => {
 
         {/* Subscription Management Tab */}
         {activeTab === 'subscriptions' && (
-          <SubscriptionManagement 
-            plans={plans}
-            subscriptionStats={subscriptionStats}
-            userSubscriptions={userSubscriptions}
-            paymentHistory={paymentHistory}
-            onRefresh={fetchData}
-          />
+          <div data-lemma-protect="critical">
+            <SubscriptionManagement 
+              plans={plans}
+              subscriptionStats={subscriptionStats}
+              userSubscriptions={userSubscriptions}
+              paymentHistory={paymentHistory}
+              onRefresh={fetchData}
+            />
+          </div>
         )}
 
         {/* Create User Modal */}

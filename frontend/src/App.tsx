@@ -19,12 +19,14 @@ import EditListingPage from './pages/EditListingPage';
 import ListingDetailPage from './pages/ListingDetailPage';
 import ProfilePage from './pages/ProfilePage';
 import ProtectedRoute from './components/auth/ProtectedRoute';
+import LemmaIntegration from './components/common/LemmaIntegration';
 
 const App: React.FC = () => {
   return (
     <AuthProvider>
       <Router>
         <div className="min-h-screen bg-rei-off-white flex flex-col">
+          <LemmaIntegration />
           <Navbar />
           
           <main className="flex-grow">

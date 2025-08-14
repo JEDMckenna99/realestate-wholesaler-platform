@@ -179,9 +179,9 @@ const WholesalerDashboard: React.FC = () => {
           </Link>
         </div>
 
-        {/* Stats Grid */}
+        {/* Stats Grid - Protected Analytics */}
         {stats && (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8" data-lemma-protect="medium">
             <div className="bg-white rounded-lg shadow p-6">
               <div className="flex items-center">
                 <div className="p-2 bg-blue-100 rounded-lg">
@@ -296,13 +296,13 @@ const WholesalerDashboard: React.FC = () => {
             </div>
           </div>
 
-          {/* Investor Interests */}
+          {/* Investor Interests - Protected Contact Information */}
           <div className="bg-white rounded-lg shadow">
             <div className="p-6 border-b border-gray-200">
               <h2 className="text-xl font-semibold text-gray-900">Investor Interests</h2>
               <p className="text-gray-600 text-sm mt-1">Investors interested in your properties</p>
             </div>
-            <div className="p-6">
+            <div className="p-6" data-lemma-protect="high">
               {interests.length === 0 ? (
                 <p className="text-gray-500 text-center py-4">No investor interests yet</p>
               ) : (
@@ -311,13 +311,14 @@ const WholesalerDashboard: React.FC = () => {
                     <div key={interest.id} className="border border-gray-200 rounded-lg p-4">
                       <div className="mb-3">
                         <h3 className="font-semibold text-gray-900">{interest.listing.title}</h3>
-                        <p className="text-sm text-gray-600">
+                        <p className="text-sm text-gray-600" data-lemma-protect="medium">
                           {interest.listing.address}, {interest.listing.city}, {interest.listing.state}
                         </p>
-                        <p className="text-lg font-bold text-green-600">{formatPrice(interest.listing.price)}</p>
+                        <p className="text-lg font-bold text-green-600" data-lemma-protect="medium">{formatPrice(interest.listing.price)}</p>
                       </div>
                       
-                      <div className="bg-gray-50 p-3 rounded mb-3">
+                      {/* Protected investor contact details */}
+                      <div className="bg-gray-50 p-3 rounded mb-3" data-lemma-protect="critical">
                         <p className="font-medium text-gray-900">
                           {interest.investor.first_name} {interest.investor.last_name}
                         </p>

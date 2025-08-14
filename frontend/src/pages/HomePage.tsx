@@ -567,16 +567,19 @@ const PropertyCard: React.FC<PropertyCardProps> = ({ listing, user, hasInterest,
 
           {/* Content */}
           <div className="p-4">
-            <div className="property-card-price mb-2">
+            {/* Protected pricing information */}
+            <div className="property-card-price mb-2" data-lemma-protect="medium">
               {formatPrice(listing.price)}
             </div>
             <h3 className="text-lg font-semibold text-rei-black mb-1 truncate">
               {listing.title}
             </h3>
-            <p className="text-sm text-rei-text-gray mb-3 truncate">
+            {/* Protected address information */}
+            <p className="text-sm text-rei-text-gray mb-3 truncate" data-lemma-protect="high">
               {listing.address}
             </p>
-            <div className="flex items-center text-rei-text-gray text-sm">
+            {/* Protected property details */}
+            <div className="flex items-center text-rei-text-gray text-sm" data-lemma-protect="low">
               <HomeIcon className="w-4 h-4 mr-1 text-rei-gold" />
               <span>{listing.bedrooms} Beds</span>
               <span className="mx-2">•</span>
