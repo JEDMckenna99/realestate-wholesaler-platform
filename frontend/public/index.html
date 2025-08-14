@@ -20,8 +20,25 @@
     <!-- Lemma Protection Styling -->
     <link rel="stylesheet" href="%PUBLIC_URL%/styles/lemma-protection.css">
     
-    <!-- Lemma Federated Identity Integration -->
-    <script src="https://lemma.id/join?site=realestate-wholesaler-platform-aa6d939fd8f0.herokuapp.com"></script>
+    <!-- Lemma Federated Identity Integration - Load Once Only -->
+    <script>
+      // Prevent multiple Lemma script loads
+      if (!window.lemmaScriptLoaded) {
+        window.lemmaScriptLoaded = true;
+        const script = document.createElement('script');
+        script.src = 'https://lemma.id/join?site=realestate-wholesaler-platform-aa6d939fd8f0.herokuapp.com';
+        script.onload = function() {
+          console.log('🔐 Lemma script loaded successfully (once only)');
+        };
+        script.onerror = function() {
+          console.error('❌ Failed to load Lemma script');
+          window.lemmaScriptLoaded = false; // Allow retry on error
+        };
+        document.head.appendChild(script);
+      } else {
+        console.log('⚠️ Lemma script already loaded, skipping duplicate load');
+      }
+    </script>
   </head>
   <body>
     <noscript>You need to enable JavaScript to run this app.</noscript>

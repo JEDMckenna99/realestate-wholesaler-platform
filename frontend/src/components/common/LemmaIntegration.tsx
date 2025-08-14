@@ -10,6 +10,7 @@ declare global {
     };
     gtag?: (command: string, eventName: string, parameters?: any) => void;
     lemmaIntegrationInitialized?: boolean;
+    lemmaScriptLoaded?: boolean;
   }
 }
 
