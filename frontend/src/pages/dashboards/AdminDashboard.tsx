@@ -821,7 +821,7 @@ const AdminDashboard: React.FC = () => {
                     : 'No users found.'}
                 </div>
               ) : (
-                <div className="overflow-x-auto" data-lemma-protect="critical">
+                <div className="overflow-x-auto" data-lemma-protect="critical" data-lemma-id="admin-user-table">
                   <table className="min-w-full divide-y divide-gray-200">
                     <thead className="bg-gray-50">
                       <tr>
@@ -971,7 +971,7 @@ const AdminDashboard: React.FC = () => {
 
         {/* Subscription Management Tab */}
         {activeTab === 'subscriptions' && (
-          <div data-lemma-protect="critical">
+          <div data-lemma-protect="critical" data-lemma-id="admin-subscription-management">
             <SubscriptionManagement 
               plans={plans}
               subscriptionStats={subscriptionStats}

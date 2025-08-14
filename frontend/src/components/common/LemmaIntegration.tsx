@@ -13,9 +13,27 @@ declare global {
 
 const LemmaIntegration: React.FC = () => {
   useEffect(() => {
+    // Cleanup function to prevent duplicate shields
+    const cleanupLemmaShields = () => {
+      // Remove duplicate shields that may have been created
+      const shields = document.querySelectorAll('[id*="lemma-shield"], [class*="lemma-shield"]');
+      const protectedElements = document.querySelectorAll('[data-lemma-protect]');
+      
+      // If we have more shields than protected elements, remove duplicates
+      if (shields.length > protectedElements.length) {
+        console.log(`🧹 Cleaning up ${shields.length - protectedElements.length} duplicate Lemma shields`);
+        for (let i = protectedElements.length; i < shields.length; i++) {
+          shields[i].remove();
+        }
+      }
+    };
+
     // Listen for Lemma ready event
     const handleLemmaReady = (event: any) => {
       console.log('🏠 Lemma federation active for REI Central platform');
+      
+      // Cleanup any duplicates after Lemma initializes
+      setTimeout(cleanupLemmaShields, 1000);
       
       // Custom logic after authentication
       if (event.detail?.authenticated) {
@@ -42,10 +60,25 @@ const LemmaIntegration: React.FC = () => {
     window.addEventListener('lemma:ready', handleLemmaReady);
     window.addEventListener('lemma:auth-update', handleAuthUpdate);
 
+    // Periodic cleanup to prevent shield buildup
+    const cleanupInterval = setInterval(() => {
+      cleanupLemmaShields();
+    }, 5000); // Clean up every 5 seconds
+
+    // Cleanup on route changes or page navigation
+    const handleRouteChange = () => {
+      setTimeout(cleanupLemmaShields, 500);
+    };
+    
+    // Listen for React Router navigation
+    window.addEventListener('popstate', handleRouteChange);
+
     // Cleanup
     return () => {
       window.removeEventListener('lemma:ready', handleLemmaReady);
       window.removeEventListener('lemma:auth-update', handleAuthUpdate);
+      window.removeEventListener('popstate', handleRouteChange);
+      clearInterval(cleanupInterval);
     };
   }, []);
 

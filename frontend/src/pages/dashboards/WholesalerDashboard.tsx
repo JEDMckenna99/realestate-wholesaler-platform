@@ -241,7 +241,7 @@ const WholesalerDashboard: React.FC = () => {
         )}
 
         {/* PREMIUM ANALYTICS SECTION - PROTECTED */}
-        <div className="bg-white rounded-lg shadow mb-8" data-lemma-protect="medium">
+        <div className="bg-white rounded-lg shadow mb-8" data-lemma-protect="medium" data-lemma-id="wholesaler-premium-analytics">
           <div className="p-6 border-b border-gray-200">
             <h2 className="text-xl font-semibold text-gray-900">🔒 Premium Analytics</h2>
             <p className="text-gray-600 text-sm mt-1">Advanced insights for verified wholesalers</p>
@@ -332,7 +332,7 @@ const WholesalerDashboard: React.FC = () => {
               <h2 className="text-xl font-semibold text-gray-900">Investor Interests</h2>
               <p className="text-gray-600 text-sm mt-1">Investors interested in your properties</p>
             </div>
-            <div className="p-6" data-lemma-protect="high">
+            <div className="p-6" data-lemma-protect="high" data-lemma-id="wholesaler-investor-contacts">
               {interests.length === 0 ? (
                 <p className="text-gray-500 text-center py-4">No investor interests yet</p>
               ) : (
@@ -348,7 +348,7 @@ const WholesalerDashboard: React.FC = () => {
                       </div>
                       
                       {/* Protected investor contact details */}
-                      <div className="bg-gray-50 p-3 rounded mb-3" data-lemma-protect="critical">
+                      <div className="bg-gray-50 p-3 rounded mb-3" data-lemma-protect="critical" data-lemma-id={`investor-contact-${interest.id}`}>
                         <p className="font-medium text-gray-900">
                           {interest.investor.first_name} {interest.investor.last_name}
                         </p>
