@@ -75,6 +75,15 @@ def serve_logo(request):
 </svg>'''
         return HttpResponse(svg_content, content_type='image/svg+xml')
 
+@cache_control(max_age=60*60*24)  # Cache for 24 hours
+def serve_css(request, filename):
+    css_path = os.path.join(settings.BASE_DIR, 'backend/staticfiles/styles', filename)
+    if os.path.exists(css_path):
+        return FileResponse(open(css_path, 'rb'), content_type='text/css')
+    else:
+        from django.http import HttpResponseNotFound
+        return HttpResponseNotFound('CSS file not found')
+
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('api/auth/', include('users.urls')),
@@ -87,12 +96,16 @@ urlpatterns = [
     path('placeholder-house.svg', serve_placeholder_house, name='placeholder-house'),
     # Serve REI Central logo
     path('logo-rei-central.svg', serve_logo, name='logo'),
+    # Serve CSS files with correct MIME type
+    path('styles/<str:filename>', serve_css, name='serve_css'),
+    # Serve favicon.svg (same as logo)
+    path('favicon.svg', serve_logo, name='favicon'),
 ]
 
 # Catch-all pattern to serve React frontend for all non-API routes
 # This MUST be last so it doesn't override other patterns
 urlpatterns += [
-    re_path(r'^(?!api/)(?!admin/)(?!manifest\.json)(?!.*\.svg).*$', TemplateView.as_view(template_name='index.html'), name='react_app'),
+    re_path(r'^(?!api/)(?!admin/)(?!manifest\.json)(?!.*\.svg)(?!styles/).*$', TemplateView.as_view(template_name='index.html'), name='react_app'),
 ]
 
 # Serve media files (both development and production)

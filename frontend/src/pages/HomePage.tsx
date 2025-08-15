@@ -588,10 +588,10 @@ const PropertyCard: React.FC<PropertyCardProps> = ({ listing, user, hasInterest,
               <span>{listing.square_footage} sqft</span>
             </div>
             
-            {/* PREMIUM INVESTMENT ANALYSIS - PROTECTED */}
+            {/* PREMIUM INVESTMENT ANALYSIS - NOW FREE */}
             {listing.arv && (
-              <div className="mt-3 pt-3 border-t border-gray-200" data-lemma-protect="medium" data-lemma-id={`property-analysis-${listing.id}`}>
-                <h4 className="text-sm font-semibold text-rei-black mb-2">🔒 Investment Analysis</h4>
+              <div className="mt-3 pt-3 border-t border-gray-200">
+                <h4 className="text-sm font-semibold text-rei-black mb-2">📊 Investment Analysis</h4>
                 <div className="space-y-1 text-xs text-rei-text-gray">
                   <div className="flex justify-between">
                     <span>ARV:</span>
@@ -613,10 +613,10 @@ const PropertyCard: React.FC<PropertyCardProps> = ({ listing, user, hasInterest,
               </div>
             )}
             
-            {/* SELLER CONTACT INFO - HIGH PROTECTION */}
+            {/* SELLER CONTACT INFO - NOW FREE */}
             {listing.seller_name && (
-              <div className="mt-3 pt-3 border-t border-gray-200" data-lemma-protect="high" data-lemma-id={`property-seller-${listing.id}`}>
-                <h4 className="text-sm font-semibold text-rei-black mb-2">🔒 Seller Contact</h4>
+              <div className="mt-3 pt-3 border-t border-gray-200">
+                <h4 className="text-sm font-semibold text-rei-black mb-2">📞 Seller Contact</h4>
                 <div className="text-xs text-rei-text-gray space-y-1">
                   <p><strong>Contact:</strong> {listing.seller_name}</p>
                   <p><strong>Phone:</strong> {listing.seller_phone}</p>
