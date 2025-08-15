@@ -77,7 +77,7 @@ def serve_logo(request):
 
 @cache_control(max_age=60*60*24)  # Cache for 24 hours
 def serve_css(request, filename):
-    css_path = os.path.join(settings.BASE_DIR, 'backend/staticfiles/styles', filename)
+    css_path = os.path.join(settings.BASE_DIR, 'staticfiles/styles', filename)
     if os.path.exists(css_path):
         return FileResponse(open(css_path, 'rb'), content_type='text/css')
     else:
@@ -105,7 +105,7 @@ urlpatterns = [
 # Catch-all pattern to serve React frontend for all non-API routes
 # This MUST be last so it doesn't override other patterns
 urlpatterns += [
-    re_path(r'^(?!api/)(?!admin/)(?!manifest\.json)(?!.*\.svg)(?!styles/).*$', TemplateView.as_view(template_name='index.html'), name='react_app'),
+    re_path(r'^(?!api/)(?!admin/)(?!manifest\.json)(?!.*\.svg)(?!.*\.css)(?!styles/).*$', TemplateView.as_view(template_name='index.html'), name='react_app'),
 ]
 
 # Serve media files (both development and production)
