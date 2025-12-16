@@ -27,16 +27,20 @@ local_settings.py
 db.sqlite3
 db.sqlite3-journal
 /media/
-/staticfiles/
+backend/media/
+backend/staticfiles/
 
-# Environment variables
+# Environment variables - IMPORTANT: Never commit these!
 .env
+.env.*
 .venv
 env/
 venv/
 ENV/
 env.bak/
 venv.bak/
+backend/venv/
+backend/.env
 
 # Node.js
 node_modules/
@@ -70,3 +74,9 @@ Thumbs.db
 .env.development.local
 .env.test.local
 .env.production.local
+
+# Sensitive data - Never commit!
+*.pem
+*.key
+secrets.json
+credentials.json
